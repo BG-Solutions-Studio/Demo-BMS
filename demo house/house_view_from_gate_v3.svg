@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1920 1080">
+  <!-- Generator: Adobe Illustrator 29.8.1, SVG Export Plug-In . SVG Version: 2.1.1 Build 2)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: #b3b0aa;
+      }
+
+      .st0, .st1, .st2 {
+        stroke: #5c5c5c;
+      }
+
+      .st3 {
+        fill: #b8b5b0;
+      }
+
+      .st3, .st4, .st5, .st6, .st7, .st8, .st9, .st10 {
+        stroke-width: 1.2px;
+      }
+
+      .st3, .st4, .st5, .st6, .st7, .st8, .st10 {
+        stroke-linejoin: round;
+      }
+
+      .st3, .st5, .st6, .st7, .st8, .st10 {
+        stroke: #3a3a3a;
+      }
+
+      .st1, .st11, .st12, .st13, .st14, .st9 {
+        fill: none;
+      }
+
+      .st11 {
+        stroke: #8a8a8a;
+      }
+
+      .st12 {
+        stroke: #c9b48a;
+        stroke-linecap: round;
+        stroke-width: 3px;
+      }
+
+      .st15 {
+        fill: #7d8288;
+      }
+
+      .st15, .st4, .st16 {
+        stroke: #222;
+      }
+
+      .st4 {
+        fill: #4b3a2c;
+      }
+
+      .st5 {
+        fill: #acaaa5;
+      }
+
+      .st2 {
+        fill: #a8a59f;
+      }
+
+      .st13 {
+        stroke: #7a7a7a;
+      }
+
+      .st16 {
+        fill: #2c3a47;
+      }
+
+      .st17 {
+        fill: #8f9a86;
+      }
+
+      .st6 {
+        fill: #a4a29f;
+      }
+
+      .st14 {
+        stroke: #5d6b78;
+      }
+
+      .st7 {
+        fill: #bab9b4;
+      }
+
+      .st8 {
+        fill: #85837e;
+      }
+
+      .st9 {
+        stroke: #55595e;
+      }
+
+      .st10 {
+        fill: #c7c5c1;
+      }
+
+      .st18 {
+        fill: url(#linear-gradient);
+      }
+    </style>
+    <linearGradient id="linear-gradient" x1=".5" y1="0" x2=".5" y2="1" gradientTransform="scale(1920 1080)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#cfd8df"/>
+      <stop offset="1" stop-color="#eef1f2"/>
+    </linearGradient>
+  </defs>
+  <g id="Layer_11" data-name="Layer_1">
+    <rect class="st18" width="1920" height="1080"/>
+    <rect class="st17" y="656.8" width="1920" height="423.2"/>
+    <polygon class="st2" points="2015.5 1655.1 1030.32 2424.39 -1763.9 1267.28 -1698.9 1211 -1344.7 1094.9 -803.5 987 -314.8 922.1 715.8 805.2 1351.9 891.9 854 1000.6 781.4 1023.5 774.1 1065.9 2015.5 1655.1"/>
+    <polygon class="st0" points="339.6 778.9 157.5 792.1 364.6 845 519 827.5 443.3 813 588 798.7 416.3 773.4 339.6 778.9"/>
+    <polygon id="ground_wall2" class="st7" points="1310.1 587.4 641.7 522.5 634.5 794.1 1314.2 727 1310.1 587.4"/>
+    <polygon class="st16" points="1306.5 603.8 1187.5 595 1190.1 731.7 1309.9 721 1306.5 603.8"/>
+    <line class="st14" x1="1251.6" y1="599.8" x2="1254.6" y2="725.9"/>
+    <polygon class="st16" points="1171.7 593.9 1063 585.9 1064.3 743 1174.2 733.1 1171.7 593.9"/>
+    <line class="st14" x1="1120.6" y1="590.1" x2="1122.6" y2="737.8"/>
+    <polygon id="ground_top" class="st6" points="351.9 537 426.5 542.4 596.5 518.1 641.7 522.5 1310.1 587.4 1005.2 599.9 232.1 556.8 351.9 537"/>
+    <polygon id="upper_wall2" class="st5" points="1319 434.8 541.2 190.3 529.8 507.6 1323.6 586.8 1319 434.8"/>
+    <polygon class="st16" points="1188.6 427.7 1083 398.8 1084.4 534.8 1190.9 548.6 1188.6 427.7"/>
+    <line class="st14" x1="1138.9" y1="414.1" x2="1140.8" y2="542.1"/>
+    <polygon class="st16" points="994.8 374.7 900.7 348.9 899.9 510.9 995.2 523.3 994.8 374.7"/>
+    <line class="st14" x1="949.8" y1="362.3" x2="949.7" y2="517.4"/>
+    <polygon class="st16" points="866.6 339.5 673.7 286.7 669 481 865.3 506.4 866.6 339.5"/>
+    <line class="st14" x1="777.5" y1="315.2" x2="774.8" y2="494.7"/>
+    <line class="st13" x1="1319.4" y1="449.2" x2="540.1" y2="220"/>
+    <polygon id="ground_wall6" class="st10" points="351.9 537 232.1 556.8 219.9 758.4 339.6 778.9 351.9 537"/>
+    <polygon class="st16" points="305.7 591.7 245.1 597.5 235.5 761.1 295.9 771.4 305.7 591.7"/>
+    <line class="st14" x1="274" y1="594.8" x2="264.3" y2="766"/>
+    <polygon id="upper_wall3" class="st3" points="541.2 190.3 245.1 341.5 232.1 556.8 529.8 507.6 541.2 190.3"/>
+    <polygon class="st16" points="502.2 266.3 399 312.4 390.4 493.4 494.3 471.1 502.2 266.3"/>
+    <line class="st14" x1="447.4" y1="290.8" x2="439" y2="482.9"/>
+    <polygon class="st16" points="385.5 318.4 339.2 339.1 330.4 506.2 376.8 496.3 385.5 318.4"/>
+    <line class="st14" x1="361.6" y1="329.1" x2="352.9" y2="501.4"/>
+    <polygon class="st16" points="318.8 348.2 260 374.5 251.2 523.2 310 510.6 318.8 348.2"/>
+    <line class="st14" x1="288.1" y1="361.9" x2="279.3" y2="517.2"/>
+    <line class="st13" x1="540.1" y1="220" x2="243.9" y2="361.8"/>
+    <polygon id="ground_wall5" class="st7" points="426.5 542.4 351.9 537 339.6 778.9 416.3 773.4 426.5 542.4"/>
+    <polygon class="st16" points="424.7 583.7 349.7 580.3 339.6 778.9 416.3 773.4 424.7 583.7"/>
+    <polygon id="ground_wall4" class="st10" points="596.5 518.1 426.5 542.4 416.3 773.4 588 798.7 596.5 518.1"/>
+    <polygon class="st16" points="454.7 581 424.7 583.7 416.3 773.4 446.5 777.8 454.7 581"/>
+    <polygon id="soffit" class="st8" points="351.9 537 426.5 542.4 612.1 515.8 529.8 507.6 351.9 537"/>
+    <polygon id="ground_wall3" class="st7" points="641.7 522.5 596.5 518.1 588 798.7 634.5 794.1 641.7 522.5"/>
+    <polygon id="garage_wall7" class="st10" points="670.39 507.6 596.5 518.1 588 798.7 663.1 809.9 670.39 507.6"/>
+    <line class="st11" x1="670" y1="525.4" x2="596" y2="534.7"/>
+    <polygon id="garage_wall5" class="st10" points="721.7 507.5 716.6 508.2 710.6 804.5 715.8 805.2 721.7 507.5"/>
+    <line class="st11" x1="721.3" y1="529.3" x2="716.1" y2="529.8"/>
+    <polygon id="garage_wall6" class="st7" points="716.6 508.2 670.39 507.6 663.1 809.9 710.6 804.5 716.6 508.2"/>
+    <line class="st11" x1="716.1" y1="529.8" x2="670" y2="525.4"/>
+    <polygon id="garage_wall2" class="st7" points="1746.2 512.9 1523.9 398.1 1548.6 918.9 1765 799.8 1746.2 512.9"/>
+    <polygon class="st16" points="1732.6 597.4 1677.5 586.2 1692.5 839.7 1746.2 810.2 1732.6 597.4"/>
+    <line class="st14" x1="1707.4" y1="592.3" x2="1721.7" y2="823.6"/>
+    <line class="st11" x1="1747.6" y1="533.8" x2="1525.7" y2="435.4"/>
+    <polygon id="garage_wall4" class="st10" points="1336 423.7 721.7 507.5 715.8 805.2 1350.8 891.9 1336 423.7"/>
+    <polygon class="st15" points="1339.2 525.4 720.4 572.9 715.8 805.2 1350.8 891.9 1339.2 525.4"/>
+    <line class="st9" x1="1341.4" y1="597" x2="719.5" y2="618.7"/>
+    <line class="st9" x1="1343.7" y1="669.4" x2="718.6" y2="664.8"/>
+    <line class="st9" x1="1346" y1="742.6" x2="717.6" y2="711.2"/>
+    <line class="st9" x1="1348.4" y1="816.8" x2="716.7" y2="758.1"/>
+    <line class="st11" x1="1337" y1="457.4" x2="721.3" y2="529.3"/>
+    <polygon id="garage_wall3" class="st10" points="1523.9 398.1 1336 423.7 1350.8 891.9 1548.6 918.9 1523.9 398.1"/>
+    <line class="st11" x1="1525.7" y1="435.4" x2="1337" y2="457.4"/>
+    <polyline class="st1" points="2304.69 2952.12 1030.32 2424.39 -1763.9 1267.28 -2360.55 1020.2"/>
+  </g>
+  <g id="entrance_door">
+    <polygon class="st4" points="472.61 781.7 588 798.7 595.27 558.12 478.82 574.83 472.61 781.7"/>
+    <line class="st12" x1="495" y1="731.5" x2="497.5" y2="646.4"/>
+  </g>
+</svg>

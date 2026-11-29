@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Villa Demo · BG Solutions</title>
+  <!-- Demo stand only. On LogicMachine the fonts, plans and grp come from LM. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet" />
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    /* LM-like stage: 1920x1080 plans scaled to fit the window */
+    #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    .plan { position: absolute; inset: 0; display: none; background: #000; overflow: hidden; }
+    #sim-badge { position: fixed; right: 12px; bottom: 10px; font: 10px/1 Montserrat, sans-serif; letter-spacing: .25em; color: #444; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="plan" id="plan-1"></div>
+    <div class="plan" id="plan-10"></div>
+    <div class="plan" id="plan-11"></div>
+    <div class="plan" id="plan-12"></div>
+    <div class="plan" id="plan-21"></div>
+    <div class="plan" id="plan-30"></div>
+  </div>
+  <div id="sim-badge">DEMO · SIMULATED KNX</div>
+
+  <script src="plans/plans_svg_v10.js"></script>
+  <script src="sim_v9.js"></script>
+  <script src="bms_demo_v10.js"></script>
+  <script src="home_v2.js"></script>
+  <script src="climate_v15.js"></script>
+  <script src="energy_v1.js"></script>
+  <script>
+    // fit stage
+    function fit() {
+      const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+      const s = document.getElementById("stage");
+      s.style.transform = `scale(${k}) translate(-50%, -50%)`;
+    }
+    addEventListener("resize", fit);
+    fit();
+
+    // simulated installation: actuators + a lived-in evening scene
+    SIM.bootLighting(BMS.LIGHTING, {
+      10: { island_led: 60, island_pendant: 75, passage_spots: 45, living_spots: 35, tv_led: 70, living_floor: 1, stair: 1, entry_wall: 1 },
+      11: { hall_spots: 20, master_head: 40, master_bed_l: 1 },
+      12: { gate: 1, driveway: 70, pool_under: 85, pool_coping: 60, trees: 55, terrace_wall: 1, fire_pit: 80 },
+    });
+    // lighting power per floor (W): lights that are on + DALI standby of the ones that are off
+    SIM.bootPower(BMS.LIGHTING, { 10: 0, 11: 0, 12: 0 });
+
+    // climate: an evening mix of heating / cooling rooms (first floor)
+    SIM.bootClimate(BMS.CLIMATE, {
+      21: {
+        master:  { act: 23.6, set: 22.0, cool: true, hum: 46, co2: 640 },
+        mbath:   { act: 22.1, set: 24.0, hum: 58, mat: { act: 25.4, set: 27.0 }, heater: true, mirror: true },
+        laundry: { act: 20.4, set: 20.5, hum: 52 },
+        bedroom: { act: 19.3, set: 21.5, hum: 41, co2: 520 },
+        bath:    { act: 23.1, set: 23.0, hum: 61, mat: { act: 26.8, set: 27.0 } },
+        office:  { act: 24.7, set: 22.5, cool: true, hum: 38, co2: 780, acFan: 2, acOff: -0.4 },
+      },
+    });
+
+    // HOME data: climate, energy, security, gates, weather (slowly drifting values)
+    const G = BMS.HOME.ga;
+    Object.assign(SIM.values, {
+      [G.temp]: 21.6, [G.hum]: 44, [G.pv]: 3800, [G.load]: 2600, [G.alarm]: 0, [G.armed]: 0,
+      [G.gate]: 0, [G.garage]: 0, [G.outTemp]: 6.5, [G.wind]: 12, [G.lux]: 1800,
+    });
+    const drift = (ga, d, min, max, dec) => {
+      const v = Math.min(max, Math.max(min, +SIM.values[ga] + (Math.random() * 2 - 1) * d));
+      SIM.set(ga, +v.toFixed(dec));
+    };
+    setInterval(() => {
+      drift(G.pv, 180, 2600, 4400, 0);
+      drift(G.load, 140, 1800, 3400, 0);
+      drift(G.temp, 0.05, 21.2, 22.0, 1);
+      drift(G.wind, 1.5, 4, 22, 0);
+      drift(G.lux, 60, 1200, 2400, 0);
+    }, 2000);
+
+    // energy: strings, inverter, battery, grid, EV; panel 17 (string PV2) is weak
+    SIM.bootEnergy(BMS.ENERGY, { fault: 17, today: 24.6, peak: 6800, soc: 64, ev: 7400, evSoc: 52 });
+
+    let start = 1;
+    try { start = +sessionStorage.getItem("sim-plan") || 1; } catch (e) {}
+    const m = location.hash.match(/plan=(\d+)/); // index.html#plan=11
+    if (m) start = +m[1];
+    showPlan(start);
+  </script>
+</body>
+</html>
