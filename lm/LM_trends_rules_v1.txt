@@ -1,0 +1,254 @@
+==========================================================
+ LogicMachine — тренды: правила, проверенные факты, примеры
+ BG Solutions · версия 1 · 30.11.2026
+==========================================================
+
+Источники:
+  [LM]  проверено на реальном LM 30.11.2026 (прошивка 2026, объект Intelyo);
+  [F]   форум forum.logicmachine.net (темы "Trends API", "Trend accumulate
+        option", "trend export via csv", "chartist to display nice pie",
+        "influxdb") — на нашем LM НЕ проверялось;
+  [Д]   наш документ LM_Trends_instrukcja (создание трендов климата).
+Если пункт помечен [F], считать его подсказкой, а не фактом.
+
+
+----------------------------------------------------------
+ 0. КОРОТКО: ГЛАВНЫЕ ПРАВИЛА
+----------------------------------------------------------
+ 1. Тренды читаем ТОЛЬКО ПО ID, не по имени. Имена повторяются между
+    комнатами ("Temp. aktualna"), и чтение по имени вернуло данные
+    ЧУЖОЙ комнаты. [LM]
+ 2. Виджеты на дашбордах строим только в Custom JS: запрос
+    $.post('/scada-vis/trends/fetch', ...). Никаких .lp и FTP. [LM]
+ 3. Запрос — только через jQuery $.post и с одиночным полем "id".
+    fetch() без jQuery или массив "ids" -> 404. [LM]
+ 4. Дата "end" в запросе НЕ входит в период (сегодня = start сегодня,
+    end завтра). [LM]
+ 5. null = нет данных. Будущие 5-минутные слоты отрезаем по времени,
+    0 и null на графике не рисуем как значение (иначе график "падает
+    в ноль"). [LM]
+ 6. Среднее за день (resolution 86400) за СЕГОДНЯ = null до полуночи. [LM]
+ 7. Стандартную страницу трендов LM не переписываем — только CSS.
+    Полную страницу трендов в демо не показываем.
+ 8. kWh -> тренд Counter, kW / температура -> Absolute value. Counter
+    только для значений, которые не уменьшаются. [F]
+ 9. Тренд читает объект раз в 5 минут, всё между точками теряется —
+    для быстрых сигналов (мгновенная мощность) сначала считать
+    счётчик в скрипте. [F]
+10. Имена трендов делаем уникальными по шаблону
+    "<Помещение> - <что>", категории с двузначным индексом
+    ("Climate - 01 Master Bedroom"), иначе 10 встаёт перед 2. [Д]
+
+
+----------------------------------------------------------
+ 1. КАК УСТРОЕНЫ ТРЕНДЫ В LM
+----------------------------------------------------------
+Таблица БД "trends" (настройки, не значения) [Д]:
+  id, name, category, object, type, resolution, precision,
+  count_resolution, count_daily, sortorder, aggregation,
+  show_zero, readonly, created
+  object  = GA числом -> knxlib.decodega(object) = "x/y/z"
+  created = unix time  -> os.date('%d.%m.%Y %H:%M', created)
+Значения лежат в отдельных файлах, читаются только через библиотеку
+trends (Lua) или /scada-vis/trends/fetch (JS).
+
+Типы (type) [F]:
+  G = Absolute value (среднее за интервал; температура, %, kW)
+  C = Counter (прирост за интервал; kWh, m3 — растущий счётчик)
+  D = Counter with negative delta (счётчик, который может уменьшаться)
+  Совет с форума: для kWh делать ДВА тренда на один объект —
+  Absolute (средняя мощность) и Counter (расход за период).
+
+Параметры [F]:
+  resolution        5 / 10 / 15 / 20 / 30 / 60 минут
+  precision         0…8 знаков
+  count_resolution  дней детальных данных: 30 / 180 / 365 / 730 / 1825
+                    (в API передаётся в точках: дни * 12 * 24 при 5 мин)
+  count_daily       лет дневных данных: 1 / 2 / 5 / 10 (в API: годы * 365)
+  aggregation       MIN / MAX / LAST / AVERAGE
+  show_zero         0 / 1 (ось от нуля)
+
+Время [LM]: метки времени — местное время "как будто UTC".
+  Точка i за сутки = 00:00 + i * 5 мин (288 точек). В Lua os.date()
+  добавит ещё +1 ч (зимой) / +2 ч (летом) — для отображения
+  использовать os.date('!...'), в JS — считать от локальной полуночи.
+
+
+----------------------------------------------------------
+ 2. ЧТЕНИЕ ИЗ CUSTOM JS (виджеты на дашборде)  [LM]
+----------------------------------------------------------
+Запрос (тот же, что делает страница Trends LM — найден перехватом XHR):
+
+  POST /scada-vis/trends/fetch
+  data = {
+    "dates_curr": { "start": {year, month, day}, "end": {year, month, day} },
+    "id": 19,
+    "dates_prev": { ...как dates_curr... },     // для "Show previous"
+    "resolution": 86400                          // необязательно
+  }
+
+Ответ:
+  { "current": { "aggregation": "LAST", "data": [13.6, 13.6, ...],
+                 "id": 19, "precision": 1, "counter": false } }
+
+  - без resolution -> 5-минутные точки (288 за сутки);
+  - resolution 86400 -> одно значение на день;
+  - resolution 3600 (по часам) — не проверено; безопаснее брать
+    5-минутные точки и усреднять по часам в JS;
+  - шаг точек считать как (end - start) / data.length — тогда код
+    работает при любом шаге, который вернул LM;
+  - counter: true -> значения за интервал = расход (удобно для столбиков kWh).
+
+Пример (проверен на LM, план 1):
+
+  // read one LM trend by ID -> Promise of [{t, v}]
+  function trend(id, from, to, resolution) {
+    var ymd = function (d) { return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() }; };
+    var q = { dates_curr: { start: ymd(from), end: ymd(to) }, id: id };
+    q.dates_prev = q.dates_curr;
+    if (resolution) q.resolution = resolution;
+    return new Promise(function (ok, fail) {
+      $.post('/scada-vis/trends/fetch', { data: JSON.stringify(q) }).done(function (t) {
+        var d = (typeof t === 'string' ? JSON.parse(t) : t).current.data;
+        var step = (to - from) / d.length, now = Date.now();
+        ok(d.map(function (v, i) {
+          var tt = from.getTime() + i * step;
+          return { t: tt, v: v == null || tt > now ? null : +v };   // cut future / no data
+        }));
+      }).fail(function (x) { fail(new Error('HTTP ' + x.status)); });
+    });
+  }
+
+Готовые виджеты (проверены на LM): lm/trends_cards_test_v3.js
+  - 24 h по часам (ступеньки, как "Site energy today");
+  - 7 дней столбиками (resolution 86400);
+  - спарклайн 12 h (5-мин точки за вчера + сегодня).
+
+Подводные камни на LM [LM]:
+  - Custom JS выполняется ДО появления планов: ждать #plan-N
+    (setInterval до 30–60 с).
+  - CSS LM меняет line-height — задавать явно в своих элементах.
+  - План может быть шире окна и не масштабироваться — ширину
+    виджетов считать от видимой части плана.
+  - Шрифт Montserrat в визуализации не подхватился (Arial) — проверить
+    имя шрифта LM.
+
+
+----------------------------------------------------------
+ 3. ЧТЕНИЕ ИЗ LUA (скрипты)
+----------------------------------------------------------
+  require('trends')
+  local dates = {
+    start   = { year = 2026, month = 11, day = 30 },
+    ['end'] = { year = 2026, month = 12, day = 1 },   -- end is exclusive
+  }
+  trends.fetch(name, dates, resolution, timestamps)            -- by NAME
+  trends.fetchrangebyid(id, dates, resolution, timestamps)     -- by ID  [LM] use this
+  trends.fetchone(name, dates, resolution)                     -- one value (average) [F]
+
+Проверено [LM]:
+  - fetchrangebyid(19, ...) — правильные данные гаража; fetch(name) —
+    данные другой комнаты с тем же именем; fetch(id) -> nil.
+  - timestamps = true -> пары { ts, value }.
+  - resolution 3600 игнорируется (приходят 5-мин точки); 86400 работает.
+  - fetchone(name, 'avg'|'min'|'max', dates) — режим игнорируется,
+    всегда среднее. min/max считать самим из fetch.
+  - будущие 5-мин слоты за сегодня приходят как 0 (в JS — null).
+
+С форума [F]:
+  - На новой прошивке dates можно задать unix-временем:
+      local now = os.time(os.date('*t'), true)   -- "local as UTC"
+      local last24 = { start = now - 86400, ['end'] = now }
+    На старой прошивке это ошибка "attempt to index field 'start'
+    (a number value)" -> обновить прошивку.
+  - Старый API (до 2016): require('genohm-scada.trends'),
+    trends.fetch(name, 'hour'|'day', {stime, etime}) — не использовать.
+  - Сумма за сутки (дождь, kWh из 5-мин значений): fetch за 24 h и
+    сложить значения в цикле; среднее за сутки — fetchone.
+  - "Накопление" из kW: scheduled-скрипт раз в сутки (0:01) считает
+    сумму/среднее и пишет в dummy-объект, на него — отдельный тренд.
+    Лучше: скрипт-счётчик kWh (интеграл мощности) -> тренд Counter.
+
+Альтернатива для JS, если /scada-vis/trends/fetch недоступен (права):
+файл /user/trends.lp (пример администратора форума) [F]:
+
+  <?
+  require('json')
+  require('trends')
+  trends.NaN = json.null
+  ngx.header.content_type = 'application/json'
+  local req = json.pdecode(ngx.req.get_body_data())
+  local res = {}
+  for i, idname in ipairs(req.trends) do
+    local id = tonumber(idname)
+    if id then res[ i ] = trends.fetchrangebyid(id, req.dates, tonumber(req.resolution), toboolean(req.timestamps))
+    else res[ i ] = trends.fetch(idname, req.dates, tonumber(req.resolution), toboolean(req.timestamps)) end
+  end
+  json.write(res)
+  ?>
+  JS: $.post('/user/trends.lp', JSON.stringify({ trends: [19, 16], dates: {...}, resolution: 86400, timestamps: true }), cb)
+  Входные данные не проверяются — при ошибке 500.
+
+
+----------------------------------------------------------
+ 4. СОЗДАНИЕ / УДАЛЕНИЕ / ПЕРЕИМЕНОВАНИЕ ТРЕНДОВ
+----------------------------------------------------------
+Создание через внутренний HTTP API (наши скрипты TRENDS_CREATE) [Д][F]:
+  url  = 'http://admin:<пароль>@127.0.0.1/scada-main/trends/save'
+  body = 'data=' .. socket.url.escape(json.encode({
+           object = <GA числом>, name = ..., type = 'G'|'C'|'D',
+           resolution = 5, precision = 2,
+           count_resolution = 365 * 24 * 12, count_daily = 5 * 365,
+           aggregation = 'AVERAGE', show_zero = 0 }))
+  ответ '{"success":true}'.
+  - Всегда 127.0.0.1, не IP LM ("Host not found" / timeout). [F]
+  - "timeout" чаще всего = неверный пароль. [Д]
+  - Удаление: тот же url с /trends/delete и data = {"id": 123}. [F]
+  - Массово по тегу: grp.tag('make_trend') -> цикл -> save. [F]
+  - Перед повторным запуском проверить, что тренда ещё нет (дубли). [Д]
+  - Пароль в скриптах не хранить в документах, которые пересылаем.
+
+Переименование категории без потери истории [Д]:
+  db:query('UPDATE trends SET category=? WHERE category=?', new, old)
+  (затем F5 на странице Trends). Переименование name через БД
+  не проверялось — надёжнее через интерфейс Trend logs.
+
+Список трендов (Logs) — lm/trends_check_v2.lua, или [Д]:
+  for _, t in ipairs(db:getall('SELECT * FROM trends ORDER BY category, sortorder, name')) do
+    log(string.format('ID=%d | %s | %s | GA=%s', t.id, t.category or '-', t.name, knxlib.decodega(t.object)))
+  end
+
+
+----------------------------------------------------------
+ 5. ВЫГРУЗКА ДАННЫХ НАРУЖУ  [F]
+----------------------------------------------------------
+CSV:
+  - вручную: Trend logs -> Export trend data;
+  - скриптом: trends.fetch за месяц (resolution 86400) +
+    trends.fetchone (среднее), собрать CSV, io.writefile('/home/ftp/...'),
+    отправить почтой (socket.smtp) или по FTP (socket.ftp.put).
+
+InfluxDB + Grafana (внешний сервер):
+  - resident-скрипт: localbus 'groupwrite' -> HTTP POST в InfluxDB
+    (v2: /api/v2/write?bucket=..&org=.., заголовок Authorization: Token ...);
+  - отбирать объекты тегом (grp.tag('influxdb')), а не все подряд;
+  - bool отправлять как 1/0, иначе не работают агрегаты;
+  - экранировать в имени ", =" и пробел: gsub('[\\ ,=]', '\\%1');
+  - для bool / числа / строки — разные поля (state / value / string);
+  - GA, которых нет в LM, пропускать (grp.find -> nil);
+  - чтобы график не был пустым без изменений — параллельно
+    scheduled-скрипт, который периодически шлёт текущие значения.
+  Для наших дашбордов не нужно: всё есть во встроенных трендах.
+
+Chartist (диаграммы в старой визуализации):
+  chartist.js с dl.openrb.com/misc/chartist.js в Custom JS +
+  chartist.min.css в Custom CSS. Нам не нужен — рисуем свой SVG.
+
+
+----------------------------------------------------------
+ 6. ФАЙЛЫ
+----------------------------------------------------------
+  lm/trends_cards_test_v3.js   виджеты (24 h, 7 дней, 12 h) — проверено на LM
+  lm/trends_simple_v1.js       минимальный тест: один тренд на плане
+  lm/trends_check_v2.lua       Logs: fetch по имени vs по ID, время
+  LM_Trends_instrukcja.txt     создание трендов климата (Gstaad)
