@@ -21,16 +21,17 @@
     <div class="plan" id="plan-10"></div>
     <div class="plan" id="plan-11"></div>
     <div class="plan" id="plan-12"></div>
+    <div class="plan" id="plan-20"></div>
     <div class="plan" id="plan-21"></div>
     <div class="plan" id="plan-30"></div>
   </div>
   <div id="sim-badge">DEMO · SIMULATED KNX</div>
 
-  <script src="plans/plans_svg_v10.js"></script>
+  <script src="plans/plans_svg_v11.js"></script>
   <script src="sim_v10.js"></script>
   <script src="bms_demo_v10.js"></script>
   <script src="home_v2.js"></script>
-  <script src="climate_v17.js"></script>
+  <script src="climate_v25.js"></script>
   <script src="energy_v1.js"></script>
   <script>
     // fit stage
@@ -51,8 +52,16 @@
     // lighting power per floor (W): lights that are on + DALI standby of the ones that are off
     SIM.bootPower(BMS.LIGHTING, { 10: 0, 11: 0, 12: 0 });
 
-    // climate: an evening mix of heating / cooling rooms (first floor)
+    // climate: an evening mix of heating / cooling rooms (ground + first floor)
     SIM.bootClimate(BMS.CLIMATE, {
+      20: {
+        living:    { act: 21.4, set: 22.0, hum: 44, co2: 690 },
+        office:    { act: 23.9, set: 22.5, cool: true, hum: 40, co2: 820, acFan: 1 },
+        entry:     { act: 20.2, set: 20.0, hum: 47 },
+        wc:        { act: 20.8, set: 22.0, hum: 55, heater: true },
+        technical: { act: 19.1, set: 18.0, hum: 42 },
+        pantry:    { act: 17.6, set: 18.0, hum: 50 },
+      },
       21: {
         master:  { act: 23.6, set: 22.0, cool: true, hum: 46, co2: 640 },
         mbath:   { act: 22.1, set: 24.0, hum: 58, mat: { act: 25.4, set: 27.0 }, heater: true, mirror: true },
