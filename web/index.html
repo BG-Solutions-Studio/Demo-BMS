@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BMS Demo · BG Solutions</title>
+  <!-- Public demo without the HOME page. All files come from the repository root (base href). -->
+  <base href="../" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet" />
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    /* LM-like stage: 1920x1080 plans scaled to fit the window */
+    #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    .plan { position: absolute; inset: 0; display: none; background: #000; overflow: hidden; }
+    /* demo label under the clock (top right) on every plan */
+    .bms-clock::after { content: "DEMO"; display: inline-block; margin-top: 10px; padding: 4px 10px 4px 12px; border-radius: 8px;
+      border: 1px solid rgba(201,255,39,.45); color: #C9FF27; font-size: 10px; font-weight: 700; letter-spacing: .3em; }
+    .bms-brand img { display: block; height: 14px; width: auto; opacity: .85; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <!-- no plan-1 (HOME) in the public version -->
+    <div class="plan" id="plan-10"></div>
+    <div class="plan" id="plan-11"></div>
+    <div class="plan" id="plan-12"></div>
+    <div class="plan" id="plan-20"></div>
+    <div class="plan" id="plan-21"></div>
+    <div class="plan" id="plan-30"></div>
+    <div class="plan" id="plan-40"></div>
+    <div class="plan" id="plan-50"></div>
+  </div>
+
+  <script>window.DEMO_NO_HOME = true;</script>
+  <script src="demo_clock_v1.js"></script>
+  <script src="demo_model_v1.js"></script>
+  <script src="plans/plans_svg_v12.js"></script>
+  <script src="sim_v10.js"></script>
+  <script src="bms_demo_v10.js"></script>
+  <script src="trends_v2.js"></script>
+  <script src="alarms_v1.js"></script>
+  <script src="transition_v1.js"></script>
+  <script src="chart_anim_v1.js"></script>
+  <script src="home_v2.js"></script>
+  <script src="climate_v25.js"></script>
+  <script src="energy_v4.js"></script>
+  <script src="stand_v1.js"></script>
+</body>
+</html>
