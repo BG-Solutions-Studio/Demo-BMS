@@ -12,7 +12,10 @@
     /* LM-like stage: 1920x1080 plans scaled to fit the window */
     #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
     .plan { position: absolute; inset: 0; display: none; background: #000; overflow: hidden; }
-    #sim-badge { position: fixed; right: 12px; bottom: 10px; font: 10px/1 Montserrat, sans-serif; letter-spacing: .25em; color: #444; }
+    /* demo label under the clock (top right) on every plan */
+    .bms-clock::after { content: "DEMO"; display: inline-block; margin-top: 10px; padding: 4px 10px 4px 12px; border-radius: 8px;
+      border: 1px solid rgba(201,255,39,.45); color: #C9FF27; font-size: 10px; font-weight: 700; letter-spacing: .3em; }
+    .bms-brand img { display: block; height: 14px; width: auto; opacity: .85; }
   </style>
 </head>
 <body>
@@ -24,15 +27,27 @@
     <div class="plan" id="plan-20"></div>
     <div class="plan" id="plan-21"></div>
     <div class="plan" id="plan-30"></div>
+    <div class="plan" id="plan-40"></div>
+    <div class="plan" id="plan-50"></div>
   </div>
-  <div id="sim-badge">DEMO · SIMULATED KNX</div>
 
+  <script src="demo_clock_v1.js"></script>
+  <script src="demo_model_v1.js"></script>
   <script src="plans/plans_svg_v12.js"></script>
   <script src="sim_v10.js"></script>
   <script src="bms_demo_v10.js"></script>
+  <script>
+    // brand bottom left: BG Solutions logo instead of "VILLA DEMO / BG SOLUTIONS"
+    BMS.NAV.site = '<img src="img/logo_bgsolutions.svg" alt="BG Solutions">';
+    BMS.NAV.brand = "";
+  </script>
+  <script src="trends_v2.js"></script>
+  <script src="alarms_v1.js"></script>
+  <script src="transition_v1.js"></script>
+  <script src="chart_anim_v1.js"></script>
   <script src="home_v2.js"></script>
   <script src="climate_v25.js"></script>
-  <script src="energy_v3.js"></script>
+  <script src="energy_v4.js"></script>
   <script>
     // fit stage
     function fit() {
@@ -76,15 +91,20 @@
     const G = BMS.HOME.ga;
     Object.assign(SIM.values, {
       [G.temp]: 21.6, [G.hum]: 44, [G.pv]: 3800, [G.load]: 2600, [G.alarm]: 0, [G.armed]: 0,
-      [G.gate]: 0, [G.garage]: 0, [G.outTemp]: 6.5, [G.wind]: 12, [G.lux]: 1800,
+      [G.gate]: 0, [G.garage]: 0, [G.outTemp]: 23, [G.wind]: 12, [G.lux]: 1800,
     });
     const drift = (ga, d, min, max, dec) => {
       const v = Math.min(max, Math.max(min, +SIM.values[ga] + (Math.random() * 2 - 1) * d));
       SIM.set(ga, +v.toFixed(dec));
     };
+    // PV and home load follow the demo model (sunny 10 May) with a little live noise
+    const follow = () => {
+      SIM.set(G.pv, Math.round(BMS_DEMO.at("pv") * 1000 * (0.97 + Math.random() * 0.06)));
+      SIM.set(G.load, Math.round(BMS_DEMO.at("home") * 1000 * (0.94 + Math.random() * 0.12)));
+    };
+    follow();
     setInterval(() => {
-      drift(G.pv, 180, 2600, 4400, 0);
-      drift(G.load, 140, 1800, 3400, 0);
+      follow();
       drift(G.temp, 0.05, 21.2, 22.0, 1);
       drift(G.wind, 1.5, 4, 22, 0);
       drift(G.lux, 60, 1200, 2400, 0);
@@ -92,6 +112,14 @@
 
     // energy: strings, inverter, battery, grid, EV; panel 17 (string PV2) is weak
     SIM.bootEnergy(BMS.ENERGY, { fault: 17, today: 24.6, peak: 6800, soc: 64, ev: 7400, evSoc: 52 });
+
+    // clocks of pages built after the core's first tick: fill them at once (core refreshes every 10 s)
+    const fillClocks = () => {
+      const src = [...document.querySelectorAll(".bms-clock")].find((c) => c.innerHTML.trim());
+      if (src) document.querySelectorAll(".bms-clock").forEach((c) => { if (!c.innerHTML.trim()) c.innerHTML = src.innerHTML; });
+    };
+    document.addEventListener("DOMContentLoaded", () => setTimeout(fillClocks, 50));
+    document.body.addEventListener("showplan", () => setTimeout(fillClocks, 50));
 
     let start = 1;
     try { start = +sessionStorage.getItem("sim-plan") || 1; } catch (e) {}
