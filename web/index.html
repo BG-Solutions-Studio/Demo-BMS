@@ -14,8 +14,8 @@
     #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
     .plan { position: absolute; inset: 0; display: none; background: #000; overflow: hidden; }
     /* demo label under the clock (top right) on every plan */
-    .bms-clock::after { content: "DEMO"; display: inline-block; margin-top: 10px; padding: 4px 10px 4px 12px; border-radius: 8px;
-      border: 1px solid rgba(201,255,39,.45); color: #C9FF27; font-size: 10px; font-weight: 700; letter-spacing: .3em; }
+    .bms-clock::after { content: "DEMO"; display: inline-block; margin-top: 10px;
+      color: #C9FF27; font-size: 10px; font-weight: 700; letter-spacing: .3em; }
     .bms-brand img { display: block; height: 14px; width: auto; opacity: .85; }
   </style>
 </head>
@@ -28,6 +28,7 @@
     <div class="plan" id="plan-20"></div>
     <div class="plan" id="plan-21"></div>
     <div class="plan" id="plan-30"></div>
+    <div class="plan" id="plan-60"></div>
     <div class="plan" id="plan-40"></div>
     <div class="plan" id="plan-50"></div>
   </div>
@@ -39,12 +40,13 @@
   <script src="sim_v10.js"></script>
   <script src="bms_demo_v10.js"></script>
   <script src="trends_v2.js"></script>
-  <script src="alarms_v1.js"></script>
+  <script src="alarms_v2.js"></script>
   <script src="transition_v1.js"></script>
   <script src="chart_anim_v1.js"></script>
   <script src="home_v2.js"></script>
   <script src="climate_v25.js"></script>
-  <script src="energy_v4.js"></script>
+  <script src="energy_v7.js"></script>
+  <script src="security_v2.js"></script>
   <script src="stand_v1.js"></script>
 </body>
 </html>

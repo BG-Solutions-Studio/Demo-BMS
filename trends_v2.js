@@ -24,8 +24,8 @@
     colors: [T.accent, "rgb(56,220,210)", "#FFB070", "#c58cff", "#ff7aa8", "#e9edf5"], // multiple trends (max 6)
     categories: [
       { name: "Energy - 01 Solar", items: [
-        { id: "pv_power", name: "PV - Power", kind: "pv", unit: "kW", dec: 2 },
-        { id: "pv_energy", name: "PV - Energy", kind: "pv_kwh", unit: "kWh", dec: 2 },
+        { id: "pv_power", name: "Solar - Power", kind: "pv", unit: "kW", dec: 2 },
+        { id: "pv_energy", name: "Solar - Energy", kind: "pv_kwh", unit: "kWh", dec: 2 },
       ] },
       { name: "Energy - 02 Site", items: [
         { id: "site_cons", name: "Site - Consumption", kind: "cons", unit: "kW", dec: 2 },

@@ -28,13 +28,13 @@
     subtitle: "ACTIVE · HISTORY",
     systems: { energy: "Energy", climate: "Climate", security: "Security", system: "System" },
     active: [
-      { id: "pv17", sev: "alarm", sys: "energy", chip: "str", text: "Panel 17 underperforming · PV2", place: "Solar plant", at: [0, "11:05"] },
+      { id: "pv17", sev: "alarm", sys: "energy", chip: "str", text: "Panel 17 underperforming · String 2", place: "Solar plant", at: [0, "11:05"] },
       { id: "inv01", sev: "alarm", sys: "energy", chip: "inv", text: "Inverter 01 · fan service due", place: "Technical room", at: [1, "08:30"] },
       { id: "win_off", sev: "warn", sys: "climate", text: "Window open while cooling", place: "Office", at: [0, "15:52"] },
     ],
     history: [ // newest first; state: RAISED | CLEARED | ACK
       { sev: "warn", sys: "climate", text: "Window open while cooling", place: "Office", at: [0, "15:52"], state: "RAISED" },
-      { sev: "alarm", sys: "energy", text: "Panel 17 underperforming · PV2", place: "Solar plant", at: [0, "11:05"], state: "RAISED" },
+      { sev: "alarm", sys: "energy", text: "Panel 17 underperforming · String 2", place: "Solar plant", at: [0, "11:05"], state: "RAISED" },
       { sev: "warn", sys: "security", text: "Entrance gate open > 10 min", place: "Entrance", at: [0, "07:14"], state: "CLEARED" },
       { sev: "warn", sys: "security", text: "Entrance gate open > 10 min", place: "Entrance", at: [0, "07:02"], state: "RAISED" },
       { sev: "alarm", sys: "security", text: "Motion detected while armed", place: "Garden · north path", at: [1, "22:41"], state: "CLEARED" },

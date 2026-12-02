@@ -454,7 +454,7 @@
     C.climate.querySelector(".v").innerHTML = `${fmt(v(G.temp), 1)}<em>°C</em>`;
     C.climate.querySelector(".s").textContent = `Humidity ${fmt(v(G.hum))} %`;
     C.security.querySelector(".v").innerHTML = alarm ? "ALARM" : armed ? "Armed" : "Disarmed";
-    C.security.querySelector(".s").textContent = `Gate ${gateOpen ? "open" : "closed"} · 6 cameras`;
+    C.security.querySelector(".s").textContent = `Gate ${gateOpen ? "open" : "closed"} · 9 cameras`;
     C.security.classList.toggle("alarm", alarm);
     C.garage.querySelector(".v").innerHTML = garageOpen ? "Open" : "Closed";
     C.garage.querySelector(".s").textContent = "Click to " + (garageOpen ? "close" : "open");
