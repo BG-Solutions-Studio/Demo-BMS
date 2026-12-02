@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pool schematic: old POOL view (TECHNICAL v3), exported from the demo stand, 10 May 16:20 demo state. Static, animations removed. -->
+<svg viewBox="0 0 1230 880" xmlns="http://www.w3.org/2000/svg" width="1230" height="880" style="font-family:Montserrat, sans-serif">
+<defs>
+  <linearGradient id="tpWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#145a85"/><stop offset="1" stop-color="#0a2a44"/></linearGradient>
+  <pattern id="tpSlats" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="16" height="10" fill="#7f91a6"/><rect x="14" width="2" height="10" fill="#5d6e82"/></pattern>
+  <clipPath id="tpClip"><rect x="170" y="90" width="890" height="300" rx="4"/></clipPath>
+</defs><rect width="1230" height="880" fill="#05070c"/>
+<text x="142" y="44" style="fill:#7f8798;font-size:12px;font-weight:600;letter-spacing:2.4px">POOL · 10 × 4 M · 52 M³</text>
+<text x="1088" y="44" style="fill:#7f8798;font-size:12px;font-weight:600;letter-spacing:2.4px;text-anchor:end">WATER LEVEL OK</text>
+<rect x="142" y="62" width="946" height="356" rx="8" style="fill:#17130e;stroke:#3a3022"/>
+<rect x="170" y="90" width="890" height="300" rx="4" style="fill:url('#tpWater');stroke:#4fc3ff;stroke-opacity:0.5"/>
+<g clip-path="url(#tpClip)"><path d="M170 130 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0" style="fill:none;stroke:#ffffff;stroke-opacity:0.08;stroke-width:2px"/><path d="M170 185 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0" style="fill:none;stroke:#ffffff;stroke-opacity:0.08;stroke-width:2px"/><path d="M170 240 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0" style="fill:none;stroke:#ffffff;stroke-opacity:0.08;stroke-width:2px"/><path d="M170 295 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0" style="fill:none;stroke:#ffffff;stroke-opacity:0.08;stroke-width:2px"/><path d="M170 350 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0" style="fill:none;stroke:#ffffff;stroke-opacity:0.08;stroke-width:2px"/><rect x="170" y="90" width="0.0" height="300" style="fill:url('#tpSlats');opacity:0.96"/>
+  <rect x="164.0" y="90" width="6" height="300" style="fill:#c9d2df;display:none"/>
+</g>
+<rect x="146" y="76" width="18" height="328" rx="9" style="fill:#252c38;stroke:#3a4252"/>
+<rect x="240" y="388" width="34" height="12" rx="2" style="fill:#0b111a;stroke:#4a5263"/>
+<circle cx="1060" cy="240" r="6" style="fill:#0b111a;stroke:#4a5263"/>
+<g>
+  <text x="615" y="200" style="fill:#ffffff;fill-opacity:0.75;font-size:12px;font-weight:600;letter-spacing:2.88px;text-anchor:middle">WATER</text>
+  <text x="615" y="270" style="fill:#ffffff;font-size:64px;font-weight:300;text-anchor:middle">27.7°</text>
+</g>
+<text x="292" y="548" style="fill:#7f8798;font-size:12px;font-weight:600;letter-spacing:2.4px">FILTRATION CIRCUIT · TECHNICAL ROOM</text><path d="M257 402 V580" style="fill:none;stroke:#232b3a;stroke-width:9px;stroke-linecap:round;stroke-linejoin:round"/><path d="M337 640 H407" style="fill:none;stroke:#232b3a;stroke-width:9px;stroke-linecap:round;stroke-linejoin:round"/><path d="M567 640 H637" style="fill:none;stroke:#232b3a;stroke-width:9px;stroke-linecap:round;stroke-linejoin:round"/><path d="M797 640 H867" style="fill:none;stroke:#232b3a;stroke-width:9px;stroke-linecap:round;stroke-linejoin:round"/><path d="M1027 640 H1130 V240 H1068" style="fill:none;stroke:#232b3a;stroke-width:9px;stroke-linecap:round;stroke-linejoin:round"/><path d="M257 402 V580" style="fill:none;stroke:#4fc3ff;stroke-width:3px;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 14"/><path d="M337 640 H407" style="fill:none;stroke:#4fc3ff;stroke-width:3px;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 14"/><path d="M567 640 H637" style="fill:none;stroke:#4fc3ff;stroke-width:3px;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 14"/><path d="M797 640 H867" style="fill:none;stroke:#4fc3ff;stroke-width:3px;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 14"/><path d="M1027 640 H1130 V240 H1068" style="fill:none;stroke:#4fc3ff;stroke-width:3px;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 14"/><g>
+  <rect x="177" y="580" width="160" height="120" rx="16" style="fill:#10182c;fill-opacity:0.88;stroke:#4fc3ff;stroke-opacity:0.55"/>
+  <g transform="translate(257 610)" style="fill:none;stroke:#4fc3ff;stroke-width:1.8px;stroke-linecap:round;stroke-linejoin:round"><g><circle r="11"/><path d="M0 0 L0 -8 M0 0 L7 4 M0 0 L-7 4"/></g></g>
+  <text x="257" y="644" style="fill:#7f8798;font-size:11px;font-weight:600;letter-spacing:2.2px;text-anchor:middle">PUMP</text>
+  <text x="257" y="670" style="fill:#eef0f4;font-size:19px;font-weight:500;text-anchor:middle">60 %</text>
+  <text x="257" y="688" style="fill:#7f8798;font-size:11px;font-weight:500;letter-spacing:0.66px;text-anchor:middle">0.37 kW · 9.6 m³/h</text>
+</g><g>
+  <rect x="407" y="580" width="160" height="120" rx="16" style="fill:#10182c;fill-opacity:0.88;stroke:#4fc3ff;stroke-opacity:0.55"/>
+  <g transform="translate(487 610)" style="fill:none;stroke:#4fc3ff;stroke-width:1.8px;stroke-linecap:round;stroke-linejoin:round"><rect x="-8" y="-12" width="16" height="24" rx="8" style="fill:#10182c;fill-opacity:0.88;stroke:#4fc3ff;stroke-opacity:0.55;stroke-width:1px"/><path d="M-8 -2 H8 M-8 3 H8"/></g>
+  <text x="487" y="644" style="fill:#7f8798;font-size:11px;font-weight:600;letter-spacing:2.2px;text-anchor:middle">FILTER</text>
+  <text x="487" y="670" style="fill:#eef0f4;font-size:19px;font-weight:500;text-anchor:middle">0.87 bar</text>
+  <text x="487" y="688" style="fill:#7f8798;font-size:11px;font-weight:500;letter-spacing:0.66px;text-anchor:middle">CLEAN</text>
+</g><g>
+  <rect x="637" y="580" width="160" height="120" rx="16" style="fill:#10182c;fill-opacity:0.88;stroke:#4fc3ff;stroke-opacity:0.55"/>
+  <g transform="translate(717 610)" style="fill:none;stroke:#4fc3ff;stroke-width:1.8px;stroke-linecap:round;stroke-linejoin:round"><path d="M-11 -5 q2.75 -5 5.5 0 t5.5 0 t5.5 0 t5.5 0 M-11 3 q2.75 -5 5.5 0 t5.5 0 t5.5 0 t5.5 0 M-11 11 q2.75 -5 5.5 0 t5.5 0 t5.5 0 t5.5 0"/></g>
+  <text x="717" y="644" style="fill:#7f8798;font-size:11px;font-weight:600;letter-spacing:2.2px;text-anchor:middle">HEAT PUMP</text>
+  <text x="717" y="670" style="fill:#eef0f4;font-size:19px;font-weight:500;text-anchor:middle">30.9°</text>
+  <text x="717" y="688" style="fill:#4fc3ff;font-size:11px;font-weight:500;letter-spacing:0.66px;text-anchor:middle">HEATING</text>
+</g><g>
+  <rect x="867" y="580" width="160" height="120" rx="16" style="fill:#10182c;fill-opacity:0.88;stroke:#ffa93c"/>
+  <g transform="translate(947 610)" style="fill:none;stroke:#ffa93c;stroke-width:1.8px;stroke-linecap:round;stroke-linejoin:round"><path d="M0 -12 C6 -4 8 1 8 4 A8 8 0 0 1 -8 4 C-8 1 -6 -4 0 -12 Z"/></g>
+  <text x="947" y="644" style="fill:#7f8798;font-size:11px;font-weight:600;letter-spacing:2.2px;text-anchor:middle">DOSING</text>
+  <text x="947" y="670" style="fill:#eef0f4;font-size:19px;font-weight:500;text-anchor:middle">pH 7.22</text>
+  <text x="947" y="688" style="fill:#ffa93c;font-size:11px;font-weight:500;letter-spacing:0.66px;text-anchor:middle">CL CANISTER LOW</text>
+</g><path d="M905 700 V740" stroke-dasharray="3 4" style="fill:none;stroke:#ffffff;stroke-opacity:0.18;stroke-dasharray:3 4"/>
+<rect x="881" y="777.0" width="48" height="57.0" rx="6" style="fill:#4fc3ff;opacity:0.55"/>
+<rect x="879" y="740" width="52" height="96" rx="8" style="fill:none;stroke:#ffffff;stroke-opacity:0.22;stroke-width:1.5px"/>
+<text x="905" y="762" style="fill:#eef0f4;font-size:13px;font-weight:600;text-anchor:middle">62 %</text>
+<text x="905" y="858" style="fill:#7f8798;font-size:11px;font-weight:600;letter-spacing:1.54px;text-anchor:middle">pH −</text><path d="M989 700 V740" stroke-dasharray="3 4" style="fill:none;stroke:#ffffff;stroke-opacity:0.18;stroke-dasharray:3 4"/>
+<rect x="965" y="819.3" width="48" height="14.7" rx="6" style="fill:#ffa93c;opacity:0.55"/>
+<rect x="963" y="740" width="52" height="96" rx="8" style="fill:none;stroke:#ffffff;stroke-opacity:0.22;stroke-width:1.5px"/>
+<text x="989" y="762" style="fill:#eef0f4;font-size:13px;font-weight:600;text-anchor:middle">16 %</text>
+<text x="989" y="858" style="fill:#7f8798;font-size:11px;font-weight:600;letter-spacing:1.54px;text-anchor:middle">CL</text></svg>

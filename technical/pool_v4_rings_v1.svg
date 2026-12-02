@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pool view: new POOL view (TECHNICAL v4, ring gauges), exported from the demo stand, 10 May 16:20 demo state. Static, animations removed. -->
+<svg viewBox="0 0 1230 880" xmlns="http://www.w3.org/2000/svg" width="1230" height="880" style="font-family:Montserrat, sans-serif">
+<defs>
+  <linearGradient id="tpWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#145a85"/><stop offset="1" stop-color="#0a2a44"/></linearGradient>
+  <pattern id="tpSlats" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="16" height="10" fill="#7f91a6"/><rect x="14" width="2" height="10" fill="#5d6e82"/></pattern>
+  <clipPath id="tpClip"><rect x="170" y="70" width="890" height="300" rx="4"/></clipPath>
+</defs><rect width="1230" height="880" fill="#05070c"/>
+<text x="142" y="26" style="fill:#7f8798;font-size:12px;font-weight:600;letter-spacing:2.4px">POOL · 10 × 4 M · 52 M³</text>
+<text x="1088" y="26" style="fill:#ffb070;font-size:12px;font-weight:600;letter-spacing:2.4px;text-anchor:end">HEAT PUMP · HEATING TO 28.5°</text>
+<rect x="142" y="42" width="946" height="356" rx="8" style="fill:#17130e;stroke:#3a3022"/>
+<rect x="170" y="70" width="890" height="300" rx="4" style="fill:url('#tpWater');stroke:#4fc3ff;stroke-opacity:0.5"/>
+<g clip-path="url(#tpClip)"><path d="M170 110 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0" style="fill:none;stroke:#ffffff;stroke-opacity:0.08;stroke-width:2px"/><path d="M170 165 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0" style="fill:none;stroke:#ffffff;stroke-opacity:0.08;stroke-width:2px"/><path d="M170 220 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0" style="fill:none;stroke:#ffffff;stroke-opacity:0.08;stroke-width:2px"/><path d="M170 275 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0" style="fill:none;stroke:#ffffff;stroke-opacity:0.08;stroke-width:2px"/><path d="M170 330 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0 q30 -9 60 0 t60 0" style="fill:none;stroke:#ffffff;stroke-opacity:0.08;stroke-width:2px"/><rect x="170" y="70" width="0.0" height="300" style="fill:url('#tpSlats');opacity:0.96"/>
+  <rect x="164.0" y="70" width="6" height="300" style="fill:#c9d2df;display:none"/>
+</g>
+<rect x="146" y="56" width="18" height="328" rx="9" style="fill:#252c38;stroke:#3a4252"/>
+<g>
+  <text x="615" y="180" style="fill:#ffffff;fill-opacity:0.75;font-size:12px;font-weight:600;letter-spacing:2.88px;text-anchor:middle">WATER</text>
+  <text x="615" y="250" style="fill:#ffffff;font-size:64px;font-weight:300;text-anchor:middle">27.7°</text>
+</g>
+<text x="142" y="498" style="fill:#7f8798;font-size:12px;font-weight:600;letter-spacing:2.4px">WATER QUALITY · FILTRATION</text><g>
+  <circle cx="281" cy="650" r="96" transform="rotate(135 281 650)" style="fill:none;stroke:#ffffff;stroke-opacity:0.07;stroke-width:14px;stroke-linecap:round;stroke-dasharray:452.4 603.2"/>
+  <circle cx="281" cy="650" r="96" transform="rotate(135 281 650)" style="fill:none;stroke:#4fc3ff;stroke-opacity:0.25;stroke-width:14px;stroke-dasharray:0 294.1 22.6 603.2"/>
+  <circle cx="281" cy="650" r="96" transform="rotate(135 281 650)" style="fill:none;stroke:#4fc3ff;stroke-width:14px;stroke-linecap:round;stroke-dasharray:286.4 603.2"/>
+  <text x="281" y="616" style="fill:#7f8798;font-size:12px;font-weight:600;letter-spacing:2.64px;text-anchor:middle">WATER</text>
+  <text x="281" y="666" style="fill:#ffffff;font-size:44px;font-weight:300;text-anchor:middle">27.7</text>
+  <text x="281" y="692" style="fill:#7f8798;font-size:13px;font-weight:500;text-anchor:middle">°C</text>
+  <text x="281" y="768" style="fill:#ffb070;font-size:11px;font-weight:600;letter-spacing:1.76px;text-anchor:middle">HEATING → 28.5°</text>
+</g><g>
+  <circle cx="504" cy="650" r="96" transform="rotate(135 504 650)" style="fill:none;stroke:#ffffff;stroke-opacity:0.07;stroke-width:14px;stroke-linecap:round;stroke-dasharray:452.4 603.2"/>
+  <circle cx="504" cy="650" r="96" transform="rotate(135 504 650)" style="fill:none;stroke:#c9ff27;stroke-opacity:0.22;stroke-width:14px;stroke-dasharray:0 150.8 150.8 603.2"/>
+  <circle cx="504" cy="650" r="96" transform="rotate(135 504 650)" style="fill:none;stroke:#c9ff27;stroke-width:14px;stroke-linecap:round;stroke-dasharray:226.2 603.2"/>
+  <text x="504" y="616" style="fill:#7f8798;font-size:12px;font-weight:600;letter-spacing:2.64px;text-anchor:middle">pH</text>
+  <text x="504" y="666" style="fill:#ffffff;font-size:44px;font-weight:300;text-anchor:middle">7.20</text>
+  <text x="504" y="768" style="fill:#c9ff27;font-size:11px;font-weight:600;letter-spacing:1.76px;text-anchor:middle">IN RANGE · AUTO</text>
+</g><g>
+  <circle cx="727" cy="650" r="96" transform="rotate(135 727 650)" style="fill:none;stroke:#ffffff;stroke-opacity:0.07;stroke-width:14px;stroke-linecap:round;stroke-dasharray:452.4 603.2"/>
+  <circle cx="727" cy="650" r="96" transform="rotate(135 727 650)" style="fill:none;stroke:#c9ff27;stroke-opacity:0.22;stroke-width:14px;stroke-dasharray:0 150.8 150.8 603.2"/>
+  <circle cx="727" cy="650" r="96" transform="rotate(135 727 650)" style="fill:none;stroke:#c9ff27;stroke-width:14px;stroke-linecap:round;stroke-dasharray:251.8 603.2"/>
+  <text x="727" y="616" style="fill:#7f8798;font-size:12px;font-weight:600;letter-spacing:2.64px;text-anchor:middle">REDOX</text>
+  <text x="727" y="666" style="fill:#ffffff;font-size:44px;font-weight:300;text-anchor:middle">717</text>
+  <text x="727" y="692" style="fill:#7f8798;font-size:13px;font-weight:500;text-anchor:middle">mV</text>
+  <text x="727" y="768" style="fill:#c9ff27;font-size:11px;font-weight:600;letter-spacing:1.76px;text-anchor:middle">IN RANGE · AUTO</text>
+</g><g>
+  <circle cx="949" cy="650" r="96" transform="rotate(135 949 650)" style="fill:none;stroke:#ffffff;stroke-opacity:0.07;stroke-width:14px;stroke-linecap:round;stroke-dasharray:452.4 603.2"/>
+  <circle cx="949" cy="650" r="96" transform="rotate(135 949 650)" style="fill:none;stroke:#c9ff27;stroke-opacity:0.22;stroke-width:14px;stroke-dasharray:0 0 361.9 603.2"/>
+  <circle cx="949" cy="650" r="96" transform="rotate(135 949 650)" style="fill:none;stroke:#c9ff27;stroke-width:14px;stroke-linecap:round;stroke-dasharray:210.8 603.2"/>
+  <text x="949" y="616" style="fill:#7f8798;font-size:12px;font-weight:600;letter-spacing:2.64px;text-anchor:middle">FILTER</text>
+  <text x="949" y="666" style="fill:#ffffff;font-size:30px;font-weight:500;letter-spacing:1.8px;text-anchor:middle">CLEAN</text>
+  <text x="949" y="692" style="fill:#7f8798;font-size:13px;font-weight:500;text-anchor:middle">0.87 bar</text>
+  <text x="949" y="768" style="fill:#c9ff27;font-size:11px;font-weight:600;letter-spacing:1.76px;text-anchor:middle">PUMP RUNNING</text>
+</g></svg>
