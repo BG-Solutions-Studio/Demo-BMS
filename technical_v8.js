@@ -4,7 +4,7 @@
 //   POOL v8: water temperature on the pool in font-weight 500; no LIGHTS card on the panel (lights
 //     only in the "Pool" popover); card FILTRATION PUMP -> PUMP.
 //   HEATING v8 (later): circuit / outlet pumps = the pool pump icon (spins while running); heat pump =
-//     spinning fan + COMPRESSOR % neon bar (as in ENERGY) + POWER kW, no mode text; outdoor
+//     spinning fan + COMPRESSOR % + POWER kW (no bar), no mode text; popover toggles animated; outdoor
 //     temperature next to it; no text at the valve, temperatures at the heat pump without labels;
 //     HEATING BUFFER / HOT WATER BUFFER; hot water popover with the small gauge; curve points white
 //     (= gauge knob), axis titles WATER TO FLOORS / OUTDOOR TEMPERATURE; heat pump popover in plain words.
@@ -99,7 +99,7 @@
     },
     heating: {
       info: "AIR / WATER · 8 KW",
-      // heat pump (heating only): mode 1 = HEATING (3-way valve -> buffer) / 2 = HOT WATER (valve ->
+      // heat pump (heating only): mode 0 = OFF (heat pump stopped, valve stays) / 1 = HEATING (3-way valve -> buffer) / 2 = HOT WATER (valve ->
       // tank), written by the switch on the panel; auto 1 = the scheduler switches the mode, 0 = manual
       // (a click on HEATING / HOT WATER turns the scheduler off); state 0 standby / 1 heating buffer /
       // 2 heating hot water; compressor %, flow out / return in °C, thermal + electric power kW,
@@ -318,8 +318,6 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
 .tp-svg .hpu.on .fan { stroke:${HOT}; }
 .tp-svg .hpu .k { font-size:10px; font-weight:600; letter-spacing:.16em; fill:${T.dim}; }
 .tp-svg .hpu .kv { font-size:13px; font-weight:600; fill:${T.text}; font-variant-numeric:tabular-nums; }
-.tp-svg .hpu .bt { stroke:rgba(255,255,255,.12); stroke-width:6; stroke-linecap:round; }
-.tp-svg .hpu .bf { stroke:${HOT}; stroke-width:6; stroke-linecap:round; filter:drop-shadow(0 0 6px ${HOT}); transition:x2 .5s; } /* neon bar as in ENERGY */
 .tp-svg .odt { font-size:26px; font-weight:400; fill:#fff; font-variant-numeric:tabular-nums; }
 .tp-svg .cpm .bg { fill:#0b111a; }
 .tp-svg .cpm g { fill:none; stroke:${T.dim}; stroke-width:1.8; stroke-linecap:round; transition:stroke .3s; }
@@ -963,16 +961,14 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
 <g class="tag tc" data-tin="buf"><text class="t" x="${retB - 12}" y="${hp.y - 14}" text-anchor="end"></text></g>
 <g class="tag tc" data-tin="dhw"><text class="t" x="${retD + 12}" y="${hp.y - 14}"></text></g>`;
 
-    // outdoor unit: fan (spins while running), compressor load = neon bar (as in ENERGY) + power
+    // outdoor unit: fan (spins while running), compressor load % + power
     const bx0 = hp.x + 24, bx1 = hp.x + hp.w - 24;
     s += `<g class="hpu" data-hpu>
   <rect x="${hp.x}" y="${hp.y}" width="${hp.w}" height="${hp.h}" rx="18"/>
   <g class="fan" transform="translate(${hpc} ${hp.y + 70}) scale(.7)">${ICON.fan}</g>
   <text x="${hpc}" y="${hp.y + 140}" text-anchor="middle" style="font-size:11px;font-weight:600;letter-spacing:.2em;fill:${T.dim}">HEAT PUMP</text>
-  <text class="k" x="${bx0}" y="${hp.y + 172}">COMPRESSOR</text><text class="kv" x="${bx1}" y="${hp.y + 172}" text-anchor="end" data-hpc></text>
-  <line class="bt" x1="${bx0}" x2="${bx1}" y1="${hp.y + 186}" y2="${hp.y + 186}"/>
-  <line class="bf" x1="${bx0}" x2="${bx0}" y1="${hp.y + 186}" y2="${hp.y + 186}" data-hpb data-x0="${bx0}" data-x1="${bx1}"/>
-  <text class="k" x="${bx0}" y="${hp.y + 212}">POWER</text><text class="kv" x="${bx1}" y="${hp.y + 212}" text-anchor="end" data-hpw></text>
+  <text class="k" x="${bx0}" y="${hp.y + 180}">COMPRESSOR</text><text class="kv" x="${bx1}" y="${hp.y + 180}" text-anchor="end" data-hpc></text>
+  <text class="k" x="${bx0}" y="${hp.y + 206}">POWER</text><text class="kv" x="${bx1}" y="${hp.y + 206}" text-anchor="end" data-hpw></text>
 </g>
 <text class="lb" x="${hp.x + hp.w + 40}" y="${hp.y + 76}">OUTDOOR</text>
 <text class="odt" x="${hp.x + hp.w + 38}" y="${hp.y + 104}" data-odt></text>`;
@@ -1123,7 +1119,7 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
     // 1. what the heat pump heats (= 3-way valve) + scheduler (AUTO)
     UH.mode = el("div", "bms-card tp-c", p,
       `<h4>HEAT PUMP <em data-hs></em></h4>
-       <div class="tp-btns th-mode"><button class="bms-btn" data-hm="1">HEATING</button><button class="bms-btn" data-hm="2">HOT WATER</button></div>
+       <div class="tp-btns th-mode"><button class="bms-btn" data-hm="0">OFF</button><button class="bms-btn" data-hm="1">HEATING</button><button class="bms-btn" data-hm="2">HOT WATER</button></div>
        <div class="tp-r tp-tg" style="margin-top:10px"><span>Scheduler <b class="dim" data-au></b></span><div class="tp-sw" data-auto></div></div>`);
     UH.mode.querySelectorAll("[data-hm]").forEach((b) => (b.onclick = () => setMode(+b.dataset.hm)));
     UH.mode.querySelector("[data-auto]").onclick = toggleAuto;
@@ -1166,7 +1162,7 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
       const a = ev.target.closest("[data-act]");
       if (!a) return;
       const act = a.dataset.act;
-      if (act === "m1" || act === "m2") setMode(+act[1]);
+      if (act === "m0" || act === "m1" || act === "m2") setMode(+act[1]);
       else if (act === "auto") toggleAuto();
       else if (act === "dm" || act === "dp") stepDhw(act === "dp" ? 1 : -1);
       else if (act === "eh") toggleHeater();
@@ -1202,10 +1198,10 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
     let h = "";
     if (hpop.kind === "hp") {
       const hd = num(H.hp.heatDay), ed = num(H.hp.elecDay);
-      h = `<div class="tp-btns"><button class="bms-btn${mode === 1 ? " on" : ""}" data-act="m1">HEATING</button><button class="bms-btn${mode === 2 ? " on" : ""}" data-act="m2">HOT WATER</button></div>
+      h = `<div class="tp-btns"><button class="bms-btn${mode === 0 ? " on" : ""}" data-act="m0">OFF</button><button class="bms-btn${mode === 1 ? " on" : ""}" data-act="m1">HEATING</button><button class="bms-btn${mode === 2 ? " on" : ""}" data-act="m2">HOT WATER</button></div>
         <div style="height:8px"></div>
         ${swRow("Scheduler", !!num(H.hp.auto), "auto")}
-        ${row("Status", on ? "HEATING " + (st === 2 ? "HOT WATER" : "FLOORS") : "STANDBY", on ? "hot" : "dim")}
+        ${row("Status", on ? "HEATING " + (st === 2 ? "HOT WATER" : "FLOORS") : mode === 0 ? "OFF" : "STANDBY", on ? "hot" : "dim")}
         ${row("Compressor load", comp.toFixed(0) + " %", on ? "" : "dim")}
         ${row("Water out / back in", on ? `${f1(num(H.hp.flow))}° / ${f1(num(H.hp.ret))}°` : "--", on ? "" : "dim")}
         ${row("Heat delivered", on ? num(H.hp.heatKw).toFixed(1) + " kW" : "0 kW", on ? "" : "dim")}
@@ -1217,7 +1213,7 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
       const buf = num(H.buffer.temp), bset = num(H.curve.set), charging = on && st === 1;
       h = `<div class="tp-temp"><div class="n">${f1(buf)}<small>°C</small></div><div class="set"><div><small>SET · CURVE</small><b>${f1(bset)}°</b></div></div></div>
         <div style="height:8px"></div>
-        ${row("Status", charging ? "CHARGING" : buf >= bset ? "OK" : mode === 2 ? "WAITS · HOT WATER" : "WAITS", charging ? "hot" : "")}
+        ${row("Status", charging ? "CHARGING" : buf >= bset ? "OK" : mode === 0 ? "HEAT PUMP OFF" : mode === 2 ? "WAITS · HOT WATER" : "WAITS", charging ? "hot" : "")}
         ${row("Outdoor → flow setpoint", `${f1(od)}° → ${f1(bset)}°`)}
         <div class="tp-sec">CIRCUITS · FLOW / RETURN</div>
         ${H.circuits.map((c) => { const pump = !!num(c.pump), en = !!num(c.on); return row(c.name, pump ? `${f1(num(c.flow))}° / ${f1(num(c.ret))}°` : en ? "NO DEMAND" : "OFF", pump ? "" : "dim"); }).join("")}`;
@@ -1232,7 +1228,19 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
         ${row("Outlet pump", num(H.dhw.circ) ? "ON" : "OFF", num(H.dhw.circ) ? "" : "dim")}
         ${row("Legionella cycle", H.dhw.legionella, "dim")}`;
     }
-    if (h !== hpop.html) { hpop.html = h; hpop.body.innerHTML = h; }
+    if (h === hpop.html) return;
+    // the body is rebuilt, so keep the toggles animated: new switches start in their old state
+    // and slide to the new one (same as the persistent panel toggles)
+    const was = {};
+    hpop.body.querySelectorAll(".tp-sw[data-act]").forEach((s) => (was[s.dataset.act] = s.classList.contains("on")));
+    hpop.html = h; hpop.body.innerHTML = h;
+    hpop.body.querySelectorAll(".tp-sw[data-act]").forEach((s) => {
+      const now = s.classList.contains("on"), old = was[s.dataset.act];
+      if (old == null || old === now) return;
+      s.classList.toggle("on", old);
+      void s.offsetWidth; // apply the old state before switching
+      s.classList.toggle("on", now);
+    });
   }
 
   function renderHeat() {
@@ -1253,9 +1261,6 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
     fan.style.animationDuration = (2.4 - comp / 60).toFixed(2) + "s";
     q("[data-hpc]").textContent = comp.toFixed(0) + " %";
     q("[data-hpw]").textContent = num(H.hp.elecKw).toFixed(2) + " kW";
-    const hb = q("[data-hpb]"), x0 = +hb.dataset.x0, x1 = +hb.dataset.x1;
-    hb.setAttribute("x2", (x0 + ((x1 - x0) * Math.max(0, Math.min(100, comp))) / 100).toFixed(1));
-    hb.style.opacity = comp > 0 ? 1 : 0;
     q("[data-odt]").textContent = f1(od) + "°";
     // tanks
     q('[data-tt="dhw"]').textContent = f1(dhw) + "°";
@@ -1291,7 +1296,7 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
 
     // ---- panel ----
     const hs = UH.mode.querySelector("[data-hs]");
-    hs.textContent = on ? HP_STATE[st] + ` · ${comp.toFixed(0)} %` : "STANDBY";
+    hs.textContent = on ? HP_STATE[st] + ` · ${comp.toFixed(0)} %` : mode === 0 ? "OFF" : "STANDBY";
     hs.className = on ? "hot" : "";
     UH.mode.querySelectorAll("[data-hm]").forEach((b) => b.classList.toggle("on", +b.dataset.hm === mode));
     UH.mode.querySelector("[data-auto]").classList.toggle("on", auto);
@@ -1345,12 +1350,12 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
   }
   function simHeat() {
     const S = window.SIM, set = (ga, v) => { if (S.values[ga] !== v) S.set(ga, v); };
-    const mode = num(H.hp.mode) === 2 ? 2 : 1, dhw = num(H.dhw.temp), buf = num(H.buffer.temp);
+    const m = num(H.hp.mode), mode = m === 2 ? 2 : m === 0 ? 0 : 1, dhw = num(H.dhw.temp), buf = num(H.buffer.temp);
     const anyC = H.circuits.some((c) => num(c.on));
     const bset = +curveAt(num(H.hp.outdoor), H.curve.pts.map(num)).toFixed(1);
     set(H.curve.set, bset);
-    set(H.valve, mode === 2 ? 1 : 0);
-    const st = mode === 2 ? (dhw < num(H.dhw.set) ? 2 : 0) : anyC && buf < bset ? 1 : 0;
+    if (mode) set(H.valve, mode === 2 ? 1 : 0); // OFF: the valve stays where it was
+    const st = mode === 0 ? 0 : mode === 2 ? (dhw < num(H.dhw.set) ? 2 : 0) : anyC && buf < bset ? 1 : 0;
     set(H.dhw.circ, 1); // outlet / circulation pump (demo: always on)
     const comp = st === 2 ? 68 : st === 1 ? 42 : 0;
     const flow = st === 2 ? dhw + 7 : st === 1 ? buf + 5 : buf;
