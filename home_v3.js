@@ -1,12 +1,12 @@
 "use strict";
 // =====================================================================
 // HOME v3 — X-ray overview of the villa (prototype)
-// v3: silver x-ray lines for the calm graphite theme (bms_demo_v9).
+// v3: facade drawing moved to home/img (the Illustrator sources now live outside the repo).
 // Photo of the house -> scan line -> X-ray of the same view (house_view_from_gate SVG)
 // with live callouts (lights, solar, climate, security, garage) and summary cards.
 // v2: total lights counts each circuit once (staircase is shown on two floors).
-// Needs bms_demo_v9.js loaded first (BMS core, THEME, NAV, LIGHTING config).
-// Loaded after bms_demo_v9.js, before DOMContentLoaded.
+// Needs bms_demo_v8.js loaded first (BMS core, THEME, NAV, LIGHTING config).
+// Loaded after bms_demo_v8.js, before DOMContentLoaded.
 // =====================================================================
 (function () {
   const BMS = window.BMS;
@@ -17,7 +17,7 @@
   // -------------------------------------------------------------------
   const HOME = (BMS.HOME = {
     plan: 1,
-    svg: "demo house/house_view_from_gate_v3.svg", // facade drawing (geometry from Illustrator)
+    svg: "home/img/house_view_from_gate_v3.svg", // facade drawing (geometry from Illustrator)
     photo: "home/img/house_photo_v1.jpg", // render made from the same drawing
     stage: { x: 326, y: 190, k: 0.66 }, // 1920x1080 drawing scaled into the page
     scanMs: 2400,
@@ -80,17 +80,17 @@
 
 /* x-ray drawing */
 .xr-hide { display:none; }
-.xr-wall { fill:rgba(210,215,222,.05); stroke:rgba(225,230,236,.55); stroke-width:1.2; stroke-linejoin:round; transition:fill .3s, stroke .3s; }
-.xr-edge { fill:none; stroke:rgba(225,230,236,.35); stroke-width:1; }
-.xr-glass { fill:rgba(200,210,220,.10); stroke:rgba(225,230,236,.6); stroke-width:1; transition:fill .6s, filter .6s; }
+.xr-wall { fill:rgba(90,140,255,.05); stroke:rgba(150,190,255,.55); stroke-width:1.2; stroke-linejoin:round; transition:fill .3s, stroke .3s; }
+.xr-edge { fill:none; stroke:rgba(150,190,255,.35); stroke-width:1; }
+.xr-glass { fill:rgba(60,120,255,.10); stroke:rgba(150,190,255,.6); stroke-width:1; transition:fill .6s, filter .6s; }
 .xr-glass.lit { fill:rgba(${A},var(--lit,.3)); stroke:rgba(${A},.9); filter:drop-shadow(0 0 10px rgba(${A},.55)); }
-.xr-mull { stroke:rgba(225,230,236,.45); stroke-width:1; }
-.xr-door { fill:rgba(210,215,222,.10); stroke:rgba(225,230,236,.7); stroke-width:1.2; transition:transform .9s ease, opacity .9s; }
-.xr-door-line { stroke:rgba(225,230,236,.35); stroke-width:1; fill:none; transition:opacity .9s; }
-.xr-house { filter:drop-shadow(0 0 6px rgba(255,255,255,.16)); }
+.xr-mull { stroke:rgba(150,190,255,.45); stroke-width:1; }
+.xr-door { fill:rgba(90,140,255,.10); stroke:rgba(150,190,255,.7); stroke-width:1.2; transition:transform .9s ease, opacity .9s; }
+.xr-door-line { stroke:rgba(150,190,255,.35); stroke-width:1; fill:none; transition:opacity .9s; }
+.xr-house { filter:drop-shadow(0 0 6px rgba(110,160,255,.35)); }
 .xr-floor { cursor:pointer; }
 .xr-floor:hover .xr-wall, .xr-floor.hl .xr-wall { fill:rgba(${A},.07); stroke:rgba(${A},.85); }
-.xr-ground-grid { stroke:rgba(255,255,255,.06); stroke-width:1; }
+.xr-ground-grid { stroke:rgba(110,150,230,.12); stroke-width:1; }
 .garage-open .xr-door { opacity:.15; }
 .garage-open .xr-door-line { opacity:0; }
 
@@ -455,7 +455,7 @@
     C.climate.querySelector(".v").innerHTML = `${fmt(v(G.temp), 1)}<em>°C</em>`;
     C.climate.querySelector(".s").textContent = `Humidity ${fmt(v(G.hum))} %`;
     C.security.querySelector(".v").innerHTML = alarm ? "ALARM" : armed ? "Armed" : "Disarmed";
-    C.security.querySelector(".s").textContent = `Gate ${gateOpen ? "open" : "closed"} · 6 cameras`;
+    C.security.querySelector(".s").textContent = `Gate ${gateOpen ? "open" : "closed"} · 9 cameras`;
     C.security.classList.toggle("alarm", alarm);
     C.garage.querySelector(".v").innerHTML = garageOpen ? "Open" : "Closed";
     C.garage.querySelector(".s").textContent = "Click to " + (garageOpen ? "close" : "open");

@@ -1,5 +1,5 @@
 # climate_svg_v1.ps1 - Illustrator source for the CLIMATE plan of the first floor:
-#   demo house/p1_v6.svg (lighting source)  ->  demo house/p21_climate_v1.svg
+#   demo_source/illustrator/p1_v6.svg (lighting source)  ->  demo_source/illustrator/p21_climate_v1.svg
 # - lamp layer removed (not needed on the climate plan)
 # - new layer ROOMS right above FLOOR with one shape per climate zone; the id of each
 #   shape = room id in climate JS (master, mbath, laundry, bedroom, bath, office).
@@ -8,7 +8,7 @@
 # Usage: powershell -ExecutionPolicy Bypass -File tools\climate_svg_v1.ps1
 
 $ErrorActionPreference = 'Stop'
-$DIR = Join-Path (Split-Path -Parent $PSScriptRoot) 'demo house'
+$DIR = Join-Path (Split-Path -Parent $PSScriptRoot) '../demo_source/illustrator'
 $IN  = Join-Path $DIR 'p1_v6.svg'
 $OUT = Join-Path $DIR 'p21_climate_v1.svg'
 $SVGNS = 'http://www.w3.org/2000/svg'

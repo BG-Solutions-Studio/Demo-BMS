@@ -24,7 +24,7 @@
 
 $ErrorActionPreference = 'Stop'
 $ROOT = Split-Path -Parent $PSScriptRoot           # demo/
-$SRC  = Join-Path $ROOT 'demo house'
+$SRC  = Join-Path $ROOT '../demo_source/illustrator'  # Illustrator sources live outside the repo
 $OUT  = Join-Path $ROOT 'plans'
 $VER  = 'v13'
 

@@ -75,6 +75,12 @@
 - `house_view_from_gate_v3.svg` — перспектива из ворот (база для AI-рендера / Banana Pro: в промптах **не указывать соотношение сторон**). Геометрию в этом файле пользователь правил сам — **не менять**.
 - Масштаб p0: 1 м ≈ 41.6 px.
 
+## Структура папок демо (с декабря 2026)
+
+- В `demo/` (репозиторий) — только то, что реально используется: актуальные JS из `index.html`, `plans/` (v13), картинки `img/`, `home/img/`, `energy/img/`, `security/img/*_cctv_v2.jpg`, `tools/`, `lm/`, `web/`.
+- Всё остальное — в `../demo_source/` (вне git): `illustrator/` (исходники SVG планов, читает `tools/clean_svg_v13.ps1`), `blender/` (модель, рендеры, AI-рендеры, промпты), `clean_plans/`, `images/` (сырые кадры камер, EDIT, старые схемы), `old_versions/` (старые версии JS, планы v12, старые tools, `_archive`, `_variants`).
+- Старую версию файла при выпуске новой переносить в `../demo_source/old_versions/js/`.
+
 ## Как проверяем код
 
 - Тестовый стенд: HTML с мок-объектами `grp` / `showPlan` / `showWidgetPopup` + jQuery, Playwright + Chrome, скриншоты планов.

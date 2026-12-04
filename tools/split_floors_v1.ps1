@@ -1,13 +1,13 @@
 # split_floors_v1.ps1 - splits the combined Illustrator file (both floors aligned on one
 # artboard) into two sources with the same 1920x1080 frame and the same coordinates:
-#   demo house/p10_11v8.svg  ->  demo house/p0_v8.svg (group p10_svg)  +  demo house/p1_v6.svg (group p11_svg)
+#   demo_source/illustrator/p10_11v8.svg  ->  demo_source/illustrator/p0_v8.svg (group p10_svg)  +  demo_source/illustrator/p1_v6.svg (group p11_svg)
 # Styles/defs are copied to both files, the floor group is unwrapped to the top level.
 # Usage: powershell -ExecutionPolicy Bypass -File tools\split_floors_v1.ps1
 
 $ErrorActionPreference = 'Stop'
 $ROOTDIR = Split-Path -Parent $PSScriptRoot
-$IN      = Join-Path $ROOTDIR 'demo house\p10_11v8.svg'
-$OUTDIR  = Join-Path $ROOTDIR 'demo house'
+$IN      = Join-Path $ROOTDIR '../demo_source/illustrator/p10_11v8.svg'
+$OUTDIR  = Join-Path $ROOTDIR '../demo_source/illustrator'
 $PARTS   = [ordered]@{ 'p10_svg' = 'p0_v8.svg'; 'p11_svg' = 'p1_v6.svg' }
 $SVGNS   = 'http://www.w3.org/2000/svg'
 

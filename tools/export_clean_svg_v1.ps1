@@ -3,7 +3,7 @@
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File tools/export_clean_svg_v1.ps1
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$out = Join-Path $root "export\clean_plans_v1"
+$out = Join-Path $root "../demo_source/clean_plans"  # outside the repo
 New-Item -ItemType Directory -Force $out | Out-Null
 
 # source, output, groups to keep, groups to drop inside the kept ones

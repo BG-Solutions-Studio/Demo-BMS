@@ -14,7 +14,7 @@
 // v4: root class .sc renamed .sc-w (the global .sc broke the ENERGY bar scale "0 … 15 kW");
 //     zone switches = the CLIMATE toggle (Apple style).
 // v3: camera online status (online GA, 1 = online): offline camera = grey tile "OFFLINE", red camera
-//     on the plan, NO SIGNAL in the live view, "n / 9 ONLINE", event + alarm in ALARMS (demo: Corner SE).
+//     on the plan, NO SIGNAL in the live view, "n / 9 ONLINE", event + alarm in ALARMS (demo: Gate, cam 01).
 // v2: click on a gate leaf opens a small control popover (status, %, OPEN / STOP / CLOSE - same
 //     as the GATES card) instead of moving the gate at once, so a misclick does nothing;
 //     own layout (plan moved left, panel 440 px like the ENERGY cards); zones follow the mode
@@ -94,7 +94,7 @@
       { id: "se", name: "Corner SE", svg: "#cam_corner_se", img: "security/img/cam_se_cctv_v2.jpg", online: "8/4/9" },
     ],
     // demo: cameras that start offline on the stand, and since when (shown in the live view)
-    demoOffline: { se: "13:47" },
+    demoOffline: { gate: "13:47" },
     // demo: random motion on a camera every 18…32 s
     motion: { min: 18, max: 32, show: 6 },
     // today's log (demo); new events are added on top

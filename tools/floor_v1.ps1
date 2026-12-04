@@ -4,7 +4,7 @@
 # Usage: powershell -ExecutionPolicy Bypass -File tools\floor_v1.ps1
 
 $ErrorActionPreference = 'Stop'
-$SRC = Join-Path (Split-Path -Parent $PSScriptRoot) 'demo house'
+$SRC = Join-Path (Split-Path -Parent $PSScriptRoot) '../demo_source/illustrator'
 $SVGNS = 'http://www.w3.org/2000/svg'
 
 $FLOOR_FILL = '#0b0f16'
