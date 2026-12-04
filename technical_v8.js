@@ -129,10 +129,10 @@
         { id: "ff", name: "First floor", sub: "UNDERFLOOR · 6 ZONES", on: "12/4/11", flow: "12/4/12", ret: "12/4/13", pump: "12/4/14" },
       ],
       // demo values (stand only, static - temperatures do not change): the heat pump heats the hot
-      // water tank (42 -> 55 °C), the buffer is under its curve setpoint (switch to HEATING to see it
-      // charge); circuits: on + return °C (the first floor gives off less heat -> warmer return)
-      demo: { mode: 2, auto: 1, dhw: 42, set: 55, heater: 0, buffer: 31.5, heatDay: 18.4, elecDay: 4.6,
-        circuits: { gf: { on: 1, ret: 27 }, ff: { on: 1, ret: 29 } } },
+      // water tank (42.4 -> 55 °C), the buffer (24.6 °C) is under its curve setpoint (switch to HEATING to see it
+      // charge); circuits: on + return °C, below the flow (= buffer - 0.5); first floor gives off less heat -> warmer return
+      demo: { mode: 2, auto: 1, dhw: 42.4, set: 55, heater: 0, buffer: 24.6, heatDay: 18.4, elecDay: 4.6,
+        circuits: { gf: { on: 1, ret: 21 }, ff: { on: 1, ret: 22 } } },
     },
     water: {
       info: "2 ZONES · SPRAY · ROTOR",

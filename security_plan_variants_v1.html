@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security plan · muted variants</title>
+<!--
+  Variants of the SECURITY plan (plan 60) with a muted, minimal drawing so the cameras and gates
+  stand out. Each card = the real stand (index.html) in an iframe + one extra CSS block injected
+  into it; nothing is changed in security_v7.js. Click a card = full width.
+-->
+<style>
+  :root { --bg:#070a10; --card:#0f141d; --line:rgba(255,255,255,.08); --text:#e8ecf3; --dim:#7f8798; --accent:#C9FF27; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Montserrat, "Segoe UI", system-ui, sans-serif; }
+  header { padding:24px 32px 8px; }
+  header h1 { margin:0; font-size:20px; letter-spacing:.14em; font-weight:700; }
+  header p { margin:6px 0 0; color:var(--dim); font-size:13px; }
+  main { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:20px; padding:16px 32px 40px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; cursor:zoom-in; }
+  .card.big { grid-column:1 / -1; cursor:zoom-out; }
+  .card .hd { display:flex; align-items:baseline; gap:12px; padding:12px 16px; }
+  .card .hd b { font-size:13px; letter-spacing:.14em; }
+  .card .hd b i { font-style:normal; color:var(--accent); margin-right:8px; }
+  .card .hd span { color:var(--dim); font-size:12px; }
+  .frame { position:relative; width:100%; aspect-ratio:16 / 9; overflow:hidden; background:#000; }
+  .frame iframe { position:absolute; left:0; top:0; width:1920px; height:1080px; border:0; transform-origin:0 0; pointer-events:none; }
+  .card.big .frame iframe { pointer-events:auto; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; padding:16px; } header { padding:20px 16px 4px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>SECURITY · PLAN VARIANTS</h1>
+  <p>Muted drawing, cameras and gates in front. Click a card to open it full width (then the plan is clickable).</p>
+</header>
+<main id="grid"></main>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------------------------
+// CONFIG: the variants. css = extra CSS injected into the stand page (S = the plan svg,
+// P = every drawn shape of the plan except the cameras and the gate leaves).
+// ---------------------------------------------------------------------------------------------
+const PLAN = 60;
+const S = `#plan-${PLAN} .bms-svg svg`;
+const P = `${S} :is(path,rect,circle,polygon,polyline,line,ellipse,text,tspan):not(.sc-cam *):not(.sc-leaf *)`;
+const id = (...n) => n.map((x) => `${S} #p${PLAN}_${x}`).join(", ");
+// shapes that have a fill (outline-only shapes, e.g. the hedge ring, must stay unfilled)
+const PF = `${P}:not([fill="none"])`;
+const FILLED = ":is(path,rect,circle,polygon,polyline,ellipse):not([fill=\"none\"])";
+// "sel" inside each of the listed groups
+const inG = (sel, ...n) => n.map((x) => `${S} #p${PLAN}_${x} ${sel}`).join(", ");
+
+// lamps are not part of SECURITY -> hidden in every muted variant
+const NO_LAMPS = `${id("LAMPS_p0", "LAMPS_garden", "terrace_wall_lights", "terrace_spots", "garage_lamps")} { display:none; }`;
+// cameras a bit stronger once the drawing is quiet
+const CAMS = `
+  ${S} .sc-cam > path:first-child { fill-opacity:.09 !important; stroke:rgba(201,255,39,.85) !important; }
+  ${S} .sc-cam:hover > path:first-child, ${S} .sc-cam.sel > path:first-child { fill-opacity:.2 !important; }`;
+
+const VARIANTS = [
+  { key: "0", name: "CURRENT", note: "as on the page now (security_v7)", css: "" },
+  {
+    key: "A", name: "SOFT", note: "the same drawing at 35 %, no lamps",
+    css: `${NO_LAMPS} ${P} { opacity:.35; } ${CAMS}`,
+  },
+  {
+    key: "B", name: "GRAPHITE", note: "one dark fill + thin grey lines, no PV / lamps",
+    css: `${NO_LAMPS} ${id("pv_panels")} { display:none; }
+      ${P} { stroke:#4f596c !important; stroke-width:.7px !important; }
+      ${PF} { fill:#161c28 !important; fill-opacity:1 !important; }
+      ${inG(":is(path,rect,circle,polygon,polyline,line,ellipse)", "trees", "shrubs", "planting_beds")} { opacity:.6; }
+      ${inG("*", "walls")} { fill:#4a5365 !important; stroke:none !important; }
+      ${inG(FILLED, "pool_area")} { fill:#142a3e !important; }
+      ${CAMS}`,
+  },
+  {
+    key: "C", name: "FOOTPRINT", note: "house = walls + windows only (no roof, interior, cars), garden as shadows",
+    css: `${NO_LAMPS} ${id("ROOF", "INTERIOR", "CAR1", "CAR2")} { display:none; }
+      ${P} { stroke:#3a4352 !important; stroke-width:.7px !important; }
+      ${PF} { fill:#151b26 !important; fill-opacity:1 !important; }
+      ${inG(FILLED, "trees", "shrubs", "planting_beds", "hedges")} { fill:#1a212d !important; }
+      ${inG("*", "walls")} { fill:#7b8496 !important; stroke:none !important; }
+      ${inG("*", "windows", "windows1")} { stroke:#3fa9ff !important; opacity:.55; }
+      ${inG(FILLED, "pool_area")} { fill:#0f2233 !important; }
+      ${CAMS}`,
+  },
+  {
+    key: "D", name: "GHOST", note: "line drawing only, very faint (blueprint style)",
+    css: `${NO_LAMPS} ${id("pv_panels")} { display:none; }
+      ${P} { stroke:#9aa3b5 !important; stroke-opacity:.22 !important; stroke-width:.6px !important; }
+      ${PF} { fill:#9aa3b5 !important; fill-opacity:.025 !important; }
+      ${inG("*", "walls")} { fill:#9aa3b5 !important; fill-opacity:.35 !important; stroke:none !important; }
+      ${CAMS}`,
+  },
+];
+
+// ---------------------------------------------------------------------------------------------
+const grid = document.getElementById("grid");
+try { localStorage.setItem("bms_security_view", "plan"); } catch (e) {} // open on PLAN, not CAMERAS
+
+VARIANTS.forEach((v) => {
+  const card = document.createElement("section");
+  card.className = "card";
+  card.innerHTML = `<div class="hd"><b><i>${v.key}</i>${v.name}</b><span>${v.note}</span></div><div class="frame"><iframe src="index.html?variant=${v.key}#plan=${PLAN}" loading="eager"></iframe></div>`;
+  grid.appendChild(card);
+  const fr = card.querySelector("iframe");
+  fr.addEventListener("load", () => {
+    const w = fr.contentWindow, d = fr.contentDocument;
+    const st = d.createElement("style");
+    st.textContent = v.css;
+    d.head.appendChild(st);
+    // stand pages build on load; open the SECURITY plan once it is there
+    const go = (n = 0) => (w.showPlan && d.getElementById("plan-" + PLAN) ? w.showPlan(PLAN) : n < 50 && setTimeout(() => go(n + 1), 100));
+    go();
+  });
+  card.querySelector(".hd").onclick = () => { card.classList.toggle("big"); fit(); };
+  card.querySelector(".frame").addEventListener("click", () => { if (!card.classList.contains("big")) { card.classList.add("big"); fit(); } });
+});
+
+// scale the 1920×1080 stand to the card width
+function fit() {
+  grid.querySelectorAll(".frame").forEach((f) => { f.querySelector("iframe").style.transform = `scale(${f.clientWidth / 1920})`; });
+}
+new ResizeObserver(fit).observe(grid);
+window.addEventListener("load", fit);
+</script>
+</body>
+</html>
