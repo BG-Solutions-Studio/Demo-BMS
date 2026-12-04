@@ -35,11 +35,14 @@
 //         buffer tank -> underfloor circuits per floor; solar surplus feeding the heat pump.
 //         Panel: heat pump (mode, compressor, temperatures, power), efficiency today (COP),
 //         hot water (setpoint, boost, solar boost, legionella), heating circuits.
-//   WATER (plan 72): v3 - garden irrigation, two views (switch above the drawing):
-//         PLAN = garden plan with the zones (click a zone = popover: run N min / stop),
-//         LIST = supply -> master valve -> filter -> valve manifold + one card per zone.
-//         Panel: now running (time left, queue), zones, program (seasonal adjust, rain
-//         skip), water used today, master valve, leak detection.
+//   WATER (plan 72): v5 - garden irrigation, 2 zones (front lawn / back lawn), plan view only
+//         (the LIST / manifold view was dropped): garden plan with the zones + 4 soil moisture
+//         sensors (click a zone = popover: big timer, sensors, last run, run time, RUN / STOP).
+//         Zones run independently (both at once allowed), no DRY states, no seasonal adjust /
+//         rain skip. Panel: 2 zone cards (big timer, - / + run time, RUN / STOP), program AUTO,
+//         soil moisture 24 h chart (TRENDS style, cursor), water used today, master valve.
+//         Static demo: only timers and the water counter run.
+//         Fonts: the garden drawing / buttons get Montserrat (were Times).
 // v5: every on / off switch = the CLIMATE toggle (Apple style).
 // Needs bms_demo_v10.js (BMS core, THEME, NAV). Load before DOMContentLoaded, after
 // security_v*.js (the tab goes after SECURITY). Optional: alarms_v3.js (BMS.ALARMS.raise).
@@ -117,8 +120,9 @@
       // heating curve: buffer flow setpoint vs. outdoor temperature. out = fixed outdoor points (°C),
       // pts = one group per point (flow setpoint °C, written when the user drags a point),
       // set = current setpoint from the curve (status), min / max = Y axis and limits
-      curve: { out: [-20, -10, 0, 10, 20], pts: ["12/5/1", "12/5/2", "12/5/3", "12/5/4", "12/5/5"], set: "12/5/10",
-        min: 20, max: 50, step: 0.5, demo: [46, 42, 38, 35, 33] },
+      // 4 points, 15 °C apart: the outdoor temperature now (≈ 23 °C) lies between +15 and +30
+      curve: { out: [-15, 0, 15, 30], pts: ["12/5/1", "12/5/2", "12/5/3", "12/5/4"], set: "12/5/10",
+        min: 20, max: 50, step: 0.5, demo: [45, 39, 33, 27] },
       // underfloor circuits: on = enable, flow / return °C, pump = status
       circuits: [
         { id: "gf", name: "Ground floor", sub: "UNDERFLOOR · 6 ZONES", on: "12/4/1", flow: "12/4/2", ret: "12/4/3", pump: "12/4/4" },
@@ -131,53 +135,50 @@
         circuits: { gf: { on: 1, ret: 27 }, ff: { on: 1, ret: 29 } } },
     },
     water: {
-      info: "6 ZONES · SPRAY · ROTOR · DRIP",
+      info: "2 ZONES · SPRAY · ROTOR",
       svgFrom: 12, // plan drawing reused from the GARDEN plan (coordinates below are in its 1920×1080 viewBox)
       dim: ["#LAMPS_garden", "#LAMPS_p0", "#gate_lights", "#garage_lamps"], // lamps drawn grey here
       lampFill: "#31ff72", // + every shape with the lamp colour from Illustrator
       hide: ["#SECURITY"], // cameras / motion sensors are not needed on this page
-      // controller: auto program 1/0, rain skip 1/0, rain sensor (1 = rain), seasonal adjust %,
-      // master valve status, flow l/min, water used today (l), leak (1 = leak, master closed),
-      // stop all (write 1)
-      ga: { auto: "13/1/1", rainSkip: "13/1/2", rain: "13/1/3", season: "13/1/4", master: "13/1/5", flow: "13/1/6",
-        today: "13/1/7", leak: "13/1/8", stopAll: "13/1/9" },
+      // controller: auto program 1/0, master valve = main shut-off (write 1 open / 0 closed + status;
+      // closing stops the zones, starting a zone opens it), flow l/min, water used today (l),
+      // leak (1 = leak, master closed), stop all (write 1)
+      ga: { auto: "13/1/1", master: "13/1/5", flow: "13/1/6", today: "13/1/7", leak: "13/1/8", stopAll: "13/1/9" },
       program: { start: "05:00", days: ["MON", "WED", "FRI", "SAT"] },
-      forecast: "10 %", // rain probability next 24 h (on LM: from the weather service / Lua)
-      dry: 25, // soil moisture below this % = DRY (amber)
-      season: { min: 30, max: 200, step: 10 },
-      // zones (one valve each, the controller runs one zone at a time, the others wait in a queue):
-      //   run   = write minutes to start (0 = stop / cancel)
-      //   sts   = 0 idle, 1 running, 2 queued;  left = seconds left;  moist = soil moisture %
+      // zones (one valve each; both zones may run at the same time):
+      //   run   = write minutes to start (0 = stop)
+      //   sts   = 0 idle, 1 running;  left = seconds left
       //   min   = default run time (popover, RUN buttons);  flow = l/min
       //   area  = [x, y, w, h] lawn shapes drawn over the plan (spray / rotor heads, reach = spray radius)
-      //   svg   = drawing groups of the plan that ARE the zone (drip lines: beds, hedges, trees)
-      //   pin   = number badge on the plan
+      //   pin   = number badge on the plan;  soil moisture of the zone = average of its sensors
+      // flow (l/min) for ~30 m² spray (≈ 30 mm/h) and ~60 m² rotors (≈ 12 mm/h); both at once 27 l/min
       zones: [
-        { id: "front", name: "Front lawn", type: "SPRAY", min: 12, flow: 26, reach: 120, area: [[40, 40, 355, 545]], pin: [300, 200],
-          run: "13/2/1", sts: "13/3/1", left: "13/4/1", moist: "13/5/1" },
-        { id: "south", name: "South lawn", type: "ROTOR", min: 20, flow: 34, reach: 210, area: [[905, 676, 520, 369]], pin: [1040, 800],
-          run: "13/2/2", sts: "13/3/2", left: "13/4/2", moist: "13/5/2" },
-        { id: "pool", name: "Pool lawn", type: "ROTOR", min: 18, flow: 30, reach: 200, area: [[1440, 680, 430, 365]], pin: [1660, 930],
-          run: "13/2/3", sts: "13/3/3", left: "13/4/3", moist: "13/5/3" },
-        { id: "beds", name: "Flower beds", type: "DRIP", min: 15, flow: 9, svg: ["#planting_beds"], pin: [1045, 610],
-          run: "13/2/4", sts: "13/3/4", left: "13/4/4", moist: "13/5/4" },
-        { id: "hedge", name: "Hedges", type: "DRIP", min: 25, flow: 14, svg: ["#hedges"], pin: [1380, 24],
-          run: "13/2/5", sts: "13/3/5", left: "13/4/5", moist: "13/5/5" },
-        { id: "trees", name: "Trees & shrubs", type: "BUBBLER", min: 10, flow: 12, svg: ["#trees", "#shrubs"], pin: [1560, 76],
-          run: "13/2/6", sts: "13/3/6", left: "13/4/6", moist: "13/5/6" },
+        { id: "front", name: "Front lawn", type: "SPRAY", min: 12, flow: 15, reach: 120, area: [[40, 40, 355, 545]], pin: [300, 200],
+          run: "13/2/1", sts: "13/3/1", left: "13/4/1" },
+        { id: "back", name: "Back lawn", type: "ROTOR", min: 25, flow: 12, reach: 210, area: [[905, 676, 965, 369]], pin: [1390, 860],
+          run: "13/2/2", sts: "13/3/2", left: "13/4/2" },
       ],
-      // demo start values (stand only): flower beds on a manual run, trees dry
-      demo: { season: 110, today: 1840, run: { id: "beds", min: 15, left: 7 * 60 + 40 },
-        moist: { front: 34, south: 29, pool: 31, beds: 38, hedge: 36, trees: 21 },
-        last: { front: "SAT 05:00 · 12 min", south: "SAT 05:13 · 22 min", pool: "SAT 05:35 · 20 min", beds: "SAT 05:55 · 16 min", hedge: "SAT 06:11 · 27 min", trees: "FRI 06:22 · 11 min" } },
+      // soil moisture sensors (%): zone = zone id, at = marker on the plan, color = chart line
+      sensors: [
+        // colours = the TRENDS palette (same order as there)
+        { id: "s1", name: "Front · north", zone: "front", ga: "13/5/1", at: [130, 130], color: T.accent },
+        { id: "s2", name: "Front · south", zone: "front", ga: "13/5/2", at: [300, 500], color: "rgb(56,220,210)" },
+        { id: "s3", name: "Back · south", zone: "back", ga: "13/5/3", at: [1010, 960], color: "#FFB070" },
+        { id: "s4", name: "Back · pool", zone: "back", ga: "13/5/4", at: [1790, 760], color: "#c58cff" },
+      ],
+      // demo start values (stand only): back lawn running, sensors now (the 24 h chart is drawn
+      // from these: dries during the day, up after the 05:00 program)
+      demo: { today: 690, run: { id: "back", min: 25, left: 7 * 60 + 40 },
+        soil: { s1: 34, s2: 31, s3: 29, s4: 33 },
+        last: { front: "TODAY 05:00 · 12 min", back: "TODAY 05:13 · 25 min" } },
     },
   });
 
-  // tab TECHNICAL with the side menu (tabs and menus are built on DOMContentLoaded)
+  // tab TECHNICAL, its pages as tabs under the title (subtabs; built on DOMContentLoaded)
   if (!BMS.NAV.sections.some((s) => s.id === "technical")) {
     const i = BMS.NAV.sections.findIndex((s) => s.id === TE.after);
     BMS.NAV.sections.splice(i < 0 ? BMS.NAV.sections.length : i + 1, 0,
-      { id: "technical", title: "TECHNICAL", floors: TE.pages.map((p) => ({ id: p.id, name: p.name, plan: p.plan })) });
+      { id: "technical", title: "TECHNICAL", subtabs: true, floors: TE.pages.map((p) => ({ id: p.id, name: p.name, plan: p.plan })) });
   }
   // alarms of this section get their own filter on the ALARMS page
   if (BMS.ALARMS && BMS.ALARMS.systems && !BMS.ALARMS.systems.technical) BMS.ALARMS.systems.technical = "Technical";
@@ -388,42 +389,75 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
 .tp-big span { font-size:11px; font-weight:600; letter-spacing:.14em; color:${T.dim}; }
 .tp-fi.hot { background:${HOT}; box-shadow:0 0 8px ${HOT}; }
 .tp-fi.cool { background:${COLD}; box-shadow:0 0 8px ${COLD}; }
-/* irrigation: view switch + legend */
-.ir-tg { position:absolute; z-index:6; display:flex; gap:6px; }
-.ir-tg .bms-btn { flex:none; height:30px; padding:0 22px; font-size:11px; }
-.ir-tg .bms-btn.on { background:${T.pill}; color:${T.pillText}; }
-.ir-lg { position:absolute; z-index:6; display:flex; gap:22px; align-items:center; font-family:${T.font}; font-size:11px; font-weight:600; letter-spacing:.14em; color:${T.dim}; }
-.ir-lg i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:8px; box-sizing:border-box; }
+/* irrigation: view switch */
 .ir-view.hide { display:none; }
+/* the garden drawing and the buttons do not inherit the font (were Times) */
+.ir-view svg, .tp .bms-btn, .tp-panel .bms-btn { font-family:${T.font}; }
 /* irrigation plan: zones over the garden drawing */
 .ir-dim, .ir-dim * { fill:#2b313d !important; stroke:#4a5263 !important; filter:none !important; }
-.ir-a { fill:rgba(79,195,255,.03); stroke:rgba(255,255,255,.3); stroke-width:2; stroke-dasharray:8 8; cursor:pointer; transition:fill .3s, stroke .3s; }
-.ir-z:hover .ir-a, .ir-z.sel .ir-a { fill:rgba(79,195,255,.10); stroke:rgba(79,195,255,.65); }
-.ir-z.que .ir-a { stroke:rgba(79,195,255,.5); }
-.ir-z.dry .ir-a { stroke:rgba(255,169,60,.6); }
-.ir-z.run .ir-a { fill:rgba(79,195,255,.12); stroke:${WATER}; stroke-dasharray:none; animation:irPulse 2.4s ease-in-out infinite; }
+.ir-a { fill:rgba(79,195,255,.10); stroke:rgba(79,195,255,.65); stroke-width:2; stroke-dasharray:8 8; cursor:pointer; transition:fill .3s, stroke .3s; }
+/* idle zone = the former hover look; hover / selected = brighter */
+.ir-z:hover .ir-a, .ir-z.sel .ir-a { fill:rgba(79,195,255,.2); stroke:${WATER}; }
+.ir-z.run .ir-a { fill:rgba(79,195,255,.12); stroke:${WATER}; stroke-dasharray:none; animation:irPulse 4s ease-in-out infinite; }
 @keyframes irPulse { 50% { fill:rgba(79,195,255,.2); } }
 .ir-hd { fill:#0b111a; stroke:rgba(255,255,255,.35); stroke-width:2; pointer-events:none; }
 .ir-z.run .ir-hd { fill:${WATER}; stroke:${WATER}; }
 .ir-sp { fill:rgba(79,195,255,.16); stroke:${WATER}; stroke-width:2; opacity:0; pointer-events:none; transform-box:fill-box; transform-origin:center; }
-.ir-z.run .ir-sp { animation:irSpray 1.8s ease-out infinite; }
+.ir-z.run .ir-sp { animation:irSpray 3.4s ease-out infinite; } /* slow spray (was 1.8 s) */
 @keyframes irSpray { 0% { opacity:.9; transform:scale(.12); } 100% { opacity:0; transform:scale(1); } }
-.ir-s { cursor:pointer; }
-.ir-s.hl, .ir-s.hl * { stroke:rgba(79,195,255,.7) !important; }
-.ir-s.dry, .ir-s.dry * { stroke:rgba(255,169,60,.6) !important; }
-.ir-s.run, .ir-s.run * { stroke:${WATER} !important; stroke-width:3px; stroke-dasharray:3 9; animation:tpFlow 1s linear infinite; filter:drop-shadow(0 0 4px ${WATER}); }
 .ir-pin { cursor:pointer; }
-.ir-pin .c { fill:rgba(16,24,44,.94); stroke:rgba(255,255,255,.4); stroke-width:2; transition:stroke .3s; }
-.ir-pin .n { font-size:21px; font-weight:700; fill:${T.text}; pointer-events:none; }
-.ir-pin .l { font-size:18px; font-weight:600; letter-spacing:.06em; fill:${T.text}; paint-order:stroke; stroke:#05070c; stroke-width:6px; stroke-linejoin:round; pointer-events:none; font-variant-numeric:tabular-nums; }
-.ir-pin .rg { fill:none; stroke:${WATER}; stroke-width:4; stroke-linecap:round; opacity:0; transition:stroke-dasharray .9s linear; }
-.ir-z.run .ir-pin .c { stroke:${WATER}; }
+/* zone badge: CLIMATE tag look - plain text (no outline) in a big thin circle */
+.ir-pin .c { fill:rgba(10,15,26,.62); stroke:rgba(79,195,255,.5); stroke-width:1.5; transition:stroke .3s; }
+.ir-pin text { pointer-events:none; }
+.ir-pin .k { font-size:12px; font-weight:600; letter-spacing:.18em; fill:${T.dim}; }
+.ir-pin .l { font-size:34px; font-weight:600; fill:${T.text}; font-variant-numeric:tabular-nums; }
+.ir-pin .u { font-size:11px; font-weight:600; letter-spacing:.18em; fill:${T.dim}; }
+.ir-pin .rg { fill:none; stroke:${WATER}; stroke-width:4; stroke-linecap:round; opacity:0; filter:drop-shadow(0 0 6px ${WATER}); transition:stroke-dasharray .9s linear; }
+.ir-z:hover .ir-pin .c, .ir-z.sel .ir-pin .c { stroke:${WATER}; }
+.ir-z.run .ir-pin .c { stroke:rgba(79,195,255,.45); }
 .ir-z.run .ir-pin .rg { opacity:1; }
-.ir-z.run .ir-pin .l { fill:${WATER}; }
-.ir-z.que .ir-pin .c { stroke:rgba(79,195,255,.6); stroke-dasharray:5 4; }
-.ir-z.que .ir-pin .l { fill:rgba(79,195,255,.8); }
-.ir-z.dry .ir-pin .c { stroke:${AMBER}; }
-.ir-z.dry .ir-pin .l { fill:${AMBER}; }
+.ir-z.run .ir-pin .u { fill:${WATER}; }
+/* soil moisture sensors on the plan: ring in the chart colour + value */
+.ir-sn { cursor:default; }
+.ir-sn .r { fill:rgba(10,15,26,.6); stroke:var(--c); stroke-width:2.5; filter:drop-shadow(0 0 5px var(--c)); transition:r .2s; }
+.ir-sn .d { fill:var(--c); }
+.ir-sn .t { font-size:16px; font-weight:600; fill:${T.text}; font-variant-numeric:tabular-nums; pointer-events:none; } /* no outline (minimal) */
+.ir-sn.sel .r { r:14; }
+.ir-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:10px; vertical-align:middle; }
+/* soil moisture chart (panel) */
+/* = TRENDS chart (trends_v2.js): grid .06, verticals .04, dashed now, 2 px glowing lines, glass tip */
+.ir-plot { position:relative; }
+.ir-soil svg { display:block; width:100%; height:auto; overflow:visible; font-family:${T.font}; }
+.ir-soil .gl { stroke:rgba(255,255,255,.06); stroke-width:1; }
+.ir-soil .gv { stroke:rgba(255,255,255,.04); stroke-width:1; }
+.ir-soil .now { stroke:rgba(255,255,255,.3); stroke-width:1; stroke-dasharray:3 4; }
+.ir-soil .ax { font-size:10px; fill:${T.dim}; font-variant-numeric:tabular-nums; }
+.ir-soil .ln { fill:none; stroke-width:2; stroke-linejoin:round; transition:opacity .2s; }
+.ir-soil.hl .ln { opacity:.2; }
+.ir-soil.hl .ln.sel { opacity:1; }
+.ir-soil .hit { fill:transparent; cursor:crosshair; }
+.ir-soil .cross { stroke:rgba(255,255,255,.35); stroke-width:1; pointer-events:none; }
+.ir-tip { position:absolute; top:4px; z-index:3; display:none; pointer-events:none; padding:8px 12px; border-radius:12px; background:${T.popup}; border:1px solid ${T.glassLine}; box-shadow:${T.glassHi}; font-size:11px; white-space:nowrap; }
+.ir-tip small { display:block; margin-bottom:4px; font-size:10px; font-weight:600; letter-spacing:.18em; color:${T.dim}; }
+.ir-tip div { display:flex; align-items:center; gap:7px; line-height:1.7; color:#c9cfdb; }
+.ir-tip i { width:8px; height:8px; border-radius:50%; flex:none; }
+.ir-tip b { margin-left:auto; padding-left:14px; font-weight:600; color:${T.text}; font-variant-numeric:tabular-nums; }
+/* zone cards: big timer + RUN / STOP */
+.ir-zc { cursor:default; }
+.ir-zc h4 span { display:flex; align-items:center; }
+.ir-tm { display:flex; align-items:center; gap:14px; }
+.ir-tm .n { font-size:44px; font-weight:300; line-height:1; font-variant-numeric:tabular-nums; color:${T.dim}; }
+.ir-zc.run .ir-tm .n { color:${T.text}; }
+.ir-tm .s { flex:1; display:flex; align-items:center; justify-content:flex-end; gap:14px; }
+.ir-tm .tp-sm { min-width:74px; justify-content:center; padding:0 12px 0 calc(12px + .14em); } /* letter-spacing leaves space after the last letter: pad left to centre */
+.ir-tm .ad { display:flex; align-items:center; gap:8px; } /* - / + run time, apart from the timer so it does not move */
+.ir-zc.run .ir-tm .ad { visibility:hidden; } /* run time is set while idle */
+.ir-sl { display:grid; grid-template-columns:1fr 1fr; gap:2px 16px; margin-top:6px; }
+.ir-sl > div { display:flex; align-items:center; gap:8px; min-height:24px; font-size:12px; color:#c9cfdb; border-radius:6px; padding:0 4px; cursor:default; }
+.ir-sl > div.sel { background:rgba(255,255,255,.05); }
+.ir-sl i { flex:none; width:8px; height:8px; border-radius:50%; }
+.ir-sl span { flex:1; white-space:nowrap; }
+.ir-sl b { font-size:12px; font-weight:600; color:${T.text}; font-variant-numeric:tabular-nums; }
 /* irrigation popover on the plan (CLIMATE popup style) */
 .ir-dp { z-index:41; width:330px; padding:18px 20px 20px; border-radius:18px; background:${T.popup}; border:1px solid ${T.glassLine}; box-shadow:${T.glassHi}; -webkit-backdrop-filter:${T.glassBlur}; backdrop-filter:${T.glassBlur}; }
 .ir-dp .hd { display:flex; align-items:center; justify-content:space-between; }
@@ -432,6 +466,8 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
 .ir-dp .sub em { font-style:normal; color:${T.dim}; }
 .ir-dp .sub em.on { color:${WATER}; }
 .ir-dp .sub em.warn { color:${AMBER}; }
+.ir-dp .tm { margin:10px 0 12px; font-size:44px; font-weight:300; line-height:1; font-variant-numeric:tabular-nums; color:${T.dim}; } /* = zone card timer */
+.ir-dp .tm.on { color:${T.text}; }
 .ir-dp .tp-btns .bms-btn { height:34px; }
 .ir-dp .ib { width:24px; height:24px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:${T.dim}; }
 .ir-dp .ib:hover { color:${T.text}; }
@@ -446,44 +482,17 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
 .tp-cvp .tp-btns { margin-top:12px; }
 .tp-cvp .tp-sec { margin:16px 0 4px; font-size:11px; font-weight:600; letter-spacing:.16em; color:${T.dim}; } /* = card title */
 /* irrigation panel */
-.ir-no { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; margin-right:10px; border-radius:10px; border:1px solid ${T.glassLine}; font-size:10px; font-style:normal; font-weight:700; color:${T.dim}; vertical-align:middle; }
+.ir-no { display:inline-flex; align-items:center; margin-right:10px; font-size:11px; font-style:normal; font-weight:700; color:${T.dim}; vertical-align:middle; } /* no ring: just the number */
 .ir-row { cursor:default; }
 .ir-row.sel { background:rgba(255,255,255,.04); }
-.ir-row.run .ir-no { border-color:${WATER}; color:${WATER}; }
+.ir-row.run .ir-no { color:${WATER}; }
 .ir-row b.on { color:${WATER}; }
 .ir-row b.warn { color:${AMBER}; }
 .ir-row .tp-sm { min-width:74px; justify-content:center; }
 .tp-sm.stop { border-color:${WATER}; color:${WATER}; }
 .tp-sm.stop:hover { background:${WATER}; color:#08121d; }
-.tp-c h4 em.rain { color:${AMBER}; }
 /* irrigation list: valve manifold + zone cards */
-.ir-cards { position:absolute; left:0; top:300px; width:100%; display:grid; grid-template-columns:repeat(6, 1fr); gap:14px; }
-.ir-card { padding:14px 14px 16px; cursor:pointer; transition:border-color .3s; }
-.ir-card:hover { border-color:rgba(79,195,255,.45); }
-.ir-card.run { border-color:rgba(79,195,255,.7); }
-.ir-card .hd { display:flex; align-items:center; justify-content:space-between; font-size:10px; font-weight:600; letter-spacing:.16em; color:${T.dim}; }
-.ir-card .hd .ir-no { margin:0; }
-.ir-card.run .ir-no { border-color:${WATER}; color:${WATER}; }
-.ir-card h5 { margin:12px 0 14px; font-size:15px; font-weight:600; white-space:nowrap; }
-.ir-card .m { font-size:38px; font-weight:300; line-height:1; font-variant-numeric:tabular-nums; }
-.ir-card .m small { font-size:15px; color:${T.dim}; margin-left:3px; }
-.ir-card.dry .m { color:${AMBER}; }
-.ir-card .ml { margin-top:5px; font-size:10px; font-weight:600; letter-spacing:.16em; color:${T.dim}; }
-.ir-card .tp-lv { width:100%; margin:10px 0 12px; }
-.ir-card .tp-lv i { background:${WATER}; }
-.ir-card.dry .tp-lv i { background:${AMBER}; }
-.ir-card .tp-r { font-size:11px; min-height:28px; }
-.ir-card .tp-r b { font-size:11px; }
-.ir-card .cs { margin-top:12px; height:16px; font-size:11px; font-weight:600; letter-spacing:.12em; color:${T.dim}; font-variant-numeric:tabular-nums; }
-.ir-card.run .cs { color:${WATER}; }
-.ir-card.que .cs { color:rgba(79,195,255,.8); }
-.ir-card .tp-tr { margin-top:6px; }
-.ir-card .tp-btns { margin-top:12px; }
-.ir-card .tp-btns .bms-btn { height:32px; }
-.ir-card .tp-btns .bms-btn.stop { border-color:${WATER}; color:${WATER}; }
 .tp-svg .valve.on { fill:${WATER}; stroke:${WATER}; }
-.tp-svg .nd.rain rect { stroke:${AMBER}; }
-.tp-svg .nd.rain .ic { stroke:${AMBER}; }
 /* page in preparation */
 .tp-soon { left:50%; top:50%; transform:translate(-50%, -50%); width:620px; padding:34px 40px; border-radius:22px; }
 .tp-soon small { font-size:11px; font-weight:600; letter-spacing:.3em; color:${T.accent}; }
@@ -1118,7 +1127,7 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
 
     // 1. what the heat pump heats (= 3-way valve) + scheduler (AUTO)
     UH.mode = el("div", "bms-card tp-c", p,
-      `<h4>HEAT PUMP <em data-hs></em></h4>
+      `<h4>HEAT PUMP</h4>
        <div class="tp-btns th-mode"><button class="bms-btn" data-hm="0">OFF</button><button class="bms-btn" data-hm="1">HEATING</button><button class="bms-btn" data-hm="2">HOT WATER</button></div>
        <div class="tp-r tp-tg" style="margin-top:10px"><span>Scheduler <b class="dim" data-au></b></span><div class="tp-sw" data-auto></div></div>`);
     UH.mode.querySelectorAll("[data-hm]").forEach((b) => (b.onclick = () => setMode(+b.dataset.hm)));
@@ -1126,7 +1135,7 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
 
     // 2. hot water: the CLIMATE thermostat gauge (small, as the electric floor heating)
     const D = H.dhw;
-    UH.dhw = el("div", "bms-card tp-c tp-main", p, `<h4>HOT WATER <em data-ds></em></h4>`);
+    UH.dhw = el("div", "bms-card tp-c tp-main", p, `<h4>HOT WATER</h4>`); // no status tag (the scheme shows it)
     if (BMS.climateGauge) {
       UH.gauge = BMS.climateGauge({ min: D.min, max: D.max, step: D.step, heatOnly: true, small: true, write: (v) => BMS.write(D.set, v), label: () => "" });
       UH.dhw.appendChild(UH.gauge.el);
@@ -1295,16 +1304,10 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
     });
 
     // ---- panel ----
-    const hs = UH.mode.querySelector("[data-hs]");
-    hs.textContent = on ? HP_STATE[st] + ` · ${comp.toFixed(0)} %` : mode === 0 ? "OFF" : "STANDBY";
-    hs.className = on ? "hot" : "";
     UH.mode.querySelectorAll("[data-hm]").forEach((b) => b.classList.toggle("on", +b.dataset.hm === mode));
     UH.mode.querySelector("[data-auto]").classList.toggle("on", auto);
     UH.mode.querySelector("[data-au]").textContent = auto ? "· AUTO" : "· MANUAL";
 
-    const ds = UH.dhw.querySelector("[data-ds]");
-    ds.textContent = on && st === 2 ? "HEAT PUMP" : heater ? "E-HEATER" : dhw >= dset ? "READY" : "";
-    ds.className = (on && st === 2) || heater ? "hot" : "";
     if (UH.gauge) UH.gauge.update({ set: dset, act: dhw, reg: true });
     else {
       UH.dhw.querySelector("[data-dt]").innerHTML = `${f1(dhw)}<small>°C</small>`;
@@ -1384,13 +1387,15 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
   // IRRIGATION page
   // -------------------------------------------------------------------
   const W = TE.water;
-  const UW = { z: {}, cards: {}, rows: {}, tot: {}, view: "plan" };
+  const UW = { z: {}, cards: {}, rows: {}, tot: {}, sn: {}, dur: {}, view: "plan" }; // dur: run time set on the zone card (min)
   let WPLAN = 72;
   const wsel = (s) => s.replace(/#([A-Za-z])/g, `#p${WPLAN}_$1`);
   const mmss = (s) => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
   const hhmm = (d) => String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-  const zSt = (z) => num(z.sts); // 0 idle, 1 running, 2 queued
-  const zDry = (z) => num(z.moist) < W.dry;
+  const zSt = (z) => (num(z.sts) === 1 ? 1 : 0); // 0 idle, 1 running
+  const zSens = (z) => W.sensors.filter((s) => s.zone === z.id);
+  // soil moisture of a zone = average of its sensors
+  const zMoist = (z) => { const s = zSens(z); return s.length ? s.reduce((a, x) => a + num(x.ga), 0) / s.length : 0; };
   const lastRun = {}; // zone id -> text (on LM: kept by the controller / Lua storage)
   const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
   // next program start: TODAY / TOMORROW / day name
@@ -1403,7 +1408,7 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
     }
     return "—";
   }
-  const progMin = () => Math.round((W.zones.reduce((a, z) => a + z.min, 0) * (num(W.ga.season) || 100)) / 100);
+  const progMin = () => W.zones.reduce((a, z) => a + z.min, 0);
 
   // lawn heads: corners + middle of the long sides, inset from the edge
   function heads(x, y, w, h) {
@@ -1413,6 +1418,30 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
     return pts;
   }
 
+  // ----- soil moisture history: today 00:00 -> now, every 15 min (like the TRENDS day view) ----
+  //   Demo: drawn back from the current value - the soil dries during the day (faster in the
+  //   afternoon) and gets wetter after the 05:00 program. On LM: from the trend log of the groups.
+  const SOIL_STEP = 0.25; // h
+  const SOIL = { t: [], v: {} }; // t = hours since 00:00 (oldest first, without "now"), v[id] = values
+  function soilHistInit() {
+    const now = new Date(), hNow = now.getHours() + now.getMinutes() / 60, wet = mins(W.program.start) / 60 + 0.2;
+    SOIL.t = [];
+    for (let t = 0; t < hNow - 1e-6; t += SOIL_STEP) SOIL.t.push(t);
+    W.sensors.forEach((s, i) => {
+      let v = num(s.ga) || W.demo.soil[s.id] || 30, t1 = hNow;
+      const out = [];
+      for (let k = SOIL.t.length - 1; k >= 0; k--) {
+        const t0 = SOIL.t[k];
+        const dry = (0.16 + 0.32 * Math.max(0, Math.sin(((t0 - 7) / 12) * Math.PI))) * (1 + i * 0.08) * (t1 - t0);
+        // the program ran in this step -> before it the soil was drier
+        v = wet > t0 && wet <= t1 ? v - (7 + i) : v + dry;
+        out.unshift(+(v + Math.sin(k * 2.3 + i * 1.7) * 0.18 + Math.sin(k * 0.71 + i) * 0.1).toFixed(2));
+        t1 = t0;
+      }
+      SOIL.v[s.id] = out;
+    });
+  }
+
   function buildWater(host, pg) {
     WPLAN = pg.plan;
     const L = TE.layout.svg;
@@ -1420,15 +1449,8 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
     host.addEventListener("click", closeWPop);
     UW.tip = el("div", "bms-tip", host);
 
-    // view switch + legend above the drawing
-    UW.tg = el("div", "ir-tg", host, `<button class="bms-btn" data-v="plan">PLAN</button><button class="bms-btn" data-v="list">LIST</button>`);
-    Object.assign(UW.tg.style, { left: L.x + "px", top: L.y + "px" });
-    UW.tg.querySelectorAll("[data-v]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); setView(b.dataset.v); }));
-    const lg = el("div", "ir-lg", host,
-      `<span><i style="background:${WATER}"></i>RUNNING</span><span><i style="border:1.5px dashed ${WATER}"></i>QUEUED</span><span><i style="background:${AMBER}"></i>DRY &lt; ${W.dry} %</span>`);
-    Object.assign(lg.style, { right: 1920 - L.x - L.w + "px", top: L.y + 8 + "px" });
 
-    // PLAN view: garden drawing + zones
+    // PLAN view: garden drawing + zones + soil sensors
     UW.pv = el("div", "ir-view bms-svg", host);
     Object.assign(UW.pv.style, { left: L.x + "px", top: L.y + "px", width: L.w + "px", height: L.h + "px" });
     const src = window.BMS_SVG && window.BMS_SVG[W.svgFrom];
@@ -1437,26 +1459,6 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
       planZones(UW.pv.querySelector("svg"));
     } else console.warn("[IRRIGATION] no plan drawing", W.svgFrom);
 
-    // LIST view: supply + manifold + zone cards
-    UW.lv = el("div", "ir-view tp tp-svg", host, waterListSvg());
-    Object.assign(UW.lv.style, { left: L.x + "px", top: L.y + 56 + "px", width: L.w + "px", height: L.h - 56 + "px", zIndex: 2 });
-    UW.lsvg = UW.lv.querySelector("svg");
-    UW.lsvg.style.height = "300px";
-    const cards = el("div", "ir-cards", UW.lv);
-    W.zones.forEach((z, i) => {
-      const c = el("div", "bms-card ir-card", cards,
-        `<div class="hd"><i class="ir-no">${i + 1}</i><span>${z.type}</span></div><h5>${z.name}</h5>
-         <div class="m" data-cm></div><div class="ml">SOIL MOISTURE</div><div class="tp-lv"><i data-cb></i></div>
-         <div class="tp-r"><span>Last</span><b class="dim" data-cl></b></div>
-         <div class="tp-r"><span>Run time</span><b class="dim">${z.min} min</b></div>
-         <div class="tp-r"><span>Flow</span><b class="dim">${z.flow} l/min</b></div>
-         <div class="cs" data-cs></div><div class="tp-tr"><div class="tp-fi" data-cf></div></div>
-         <div class="tp-btns"><button class="bms-btn" data-cr></button></div>`);
-      c.onclick = (e) => { e.stopPropagation(); openWPop(z, e); };
-      c.querySelector("[data-cr]").onclick = (e) => { e.stopPropagation(); zoneBtn(z); };
-      UW.cards[z.id] = c;
-    });
-
     // right panel
     const PL = TE.layout.panel;
     const p = (UW.p = el("div", "bms-ui tp-panel", host));
@@ -1464,64 +1466,68 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
     p.addEventListener("click", (e) => e.stopPropagation());
     el("div", "bms-ph", p, `<h2>IRRIGATION</h2>`);
 
-    UW.now = el("div", "bms-card tp-c", p,
-      `<h4>NOW <em data-ns></em></h4>
-       <div class="tp-big"><div class="n" data-nn></div><span data-nl></span></div>
-       <div class="tp-tr"><div class="tp-fi" data-nf></div></div>
-       <div class="tp-r" style="margin-top:8px"><span data-nq></span><div class="tp-sm warn" data-stopall>STOP ALL</div></div>`);
-    UW.now.querySelector("[data-stopall]").onclick = () => BMS.write(W.ga.stopAll, 1);
-
-    UW.zl = el("div", "bms-card tp-c", p, `<h4>ZONES <em data-zc></em></h4>` +
-      W.zones.map((z, i) => `<div class="tp-r ir-row" data-zr="${z.id}"><span><i class="ir-no">${i + 1}</i>${z.name}</span><b data-zv></b><div class="tp-sm" data-zb></div></div>`).join(""));
-    W.zones.forEach((z) => {
-      const r = UW.zl.querySelector(`[data-zr="${z.id}"]`);
-      UW.rows[z.id] = r;
-      r.querySelector("[data-zb]").onclick = () => zoneBtn(z);
-      r.addEventListener("mouseenter", () => hiZone(z, true));
-      r.addEventListener("mouseleave", () => hiZone(z, false));
+    // one card per zone: big timer (time left while running, run time when idle, set with - / +) + RUN / STOP
+    W.zones.forEach((z, i) => {
+      UW.dur[z.id] = z.min;
+      const c = el("div", "bms-card tp-c ir-zc", p,
+        `<h4>${z.name.toUpperCase()} ${i + 1}<em data-zs></em></h4>
+         <div class="ir-tm"><div class="n" data-zt></div>
+           <div class="s"><div class="ad"><div class="tp-pm" data-zd="-1">${ICON.minus}</div><div class="tp-pm" data-zd="1">${ICON.plus}</div></div><div class="tp-sm" data-zb></div></div></div>
+         <div class="tp-tr"><div class="tp-fi" data-zf></div></div>`);
+      UW.rows[z.id] = c;
+      c.querySelector("[data-zb]").onclick = () => zoneBtn(z);
+      c.querySelectorAll("[data-zd]").forEach((b) => (b.onclick = () => {
+        UW.dur[z.id] = durStep(UW.dur[z.id], +b.dataset.zd);
+        renderWater();
+      }));
+      c.addEventListener("mouseenter", () => hiZone(z, true));
+      c.addEventListener("mouseleave", () => hiZone(z, false));
     });
 
     UW.prog = el("div", "bms-card tp-c", p,
-      `<h4>PROGRAM <em data-ps></em></h4>
-       <div class="tp-r"><span>Auto · ${W.program.start} · ${W.program.days.join(" ")}</span><div class="tp-sw" data-auto></div></div>
-       <div class="tp-r"><span>Seasonal adjust</span><div class="tp-pm" data-sa="-1">${ICON.minus}</div><b data-sv style="min-width:52px;text-align:center"></b><div class="tp-pm" data-sa="1">${ICON.plus}</div></div>
-       <div class="tp-r"><span>Rain skip · sensor + forecast</span><b class="dim" data-rn></b><div class="tp-sw" data-rs></div></div>`);
+      `<h4>PROGRAM <em data-pa></em></h4>
+       <div class="tp-r tp-tg"><span>Auto · ${W.program.start} · ${W.program.days.join(" ")}</span><div class="tp-sw" data-auto></div></div>`);
     UW.prog.querySelector("[data-auto]").onclick = () => BMS.write(W.ga.auto, num(W.ga.auto) ? 0 : 1);
-    UW.prog.querySelector("[data-rs]").onclick = () => BMS.write(W.ga.rainSkip, num(W.ga.rainSkip) ? 0 : 1);
-    let tS = 0;
-    UW.prog.querySelectorAll("[data-sa]").forEach((b) => (b.onclick = () => {
-      const S = W.season, v = Math.max(S.min, Math.min(S.max, (pendSeason != null ? pendSeason : num(W.ga.season) || 100) + +b.dataset.sa * S.step));
-      pendSeason = v;
-      UW.prog.querySelector("[data-sv]").textContent = v + " %";
-      clearTimeout(tS);
-      tS = setTimeout(() => BMS.write(W.ga.season, v), 600);
-    }));
+
+    // soil moisture today: the 4 sensors in the TRENDS day-chart style + legend with the values now
+    UW.soil = el("div", "bms-card tp-c ir-soil", p,
+      `<h4>SOIL MOISTURE <em>TODAY · %</em></h4>
+       <div class="ir-plot"><svg viewBox="0 0 408 ${SC.h}" data-sc><g data-sg></g>
+         <line class="cross" y1="${SC.y0}" y2="${SC.y1}" style="display:none"/>
+         <rect class="hit" x="${SC.x0}" y="0" width="${SC.x1 - SC.x0}" height="${SC.h}"/></svg><div class="ir-tip" data-tip></div></div>
+       <div class="ir-sl">${W.sensors.map((s) => `<div data-sl="${s.id}"><i style="background:${s.color}"></i><span>${s.name}</span><b data-slv></b></div>`).join("")}</div>`);
+    W.sensors.forEach((s) => {
+      const r = UW.soil.querySelector(`[data-sl="${s.id}"]`);
+      r.addEventListener("mouseenter", () => hiSensor(s, true));
+      r.addEventListener("mouseleave", () => hiSensor(s, false));
+    });
+    // cursor (as in TRENDS): vertical line under the mouse + tooltip with the time and the values
+    const ssv = UW.soil.querySelector("[data-sc]");
+    ssv.addEventListener("mousemove", (e) => {
+      const r = ssv.getBoundingClientRect();
+      UW.cx = Math.max(SC.x0, Math.min(SC.x1, ((e.clientX - r.left) / r.width) * 408));
+      soilCursor();
+    });
+    ssv.addEventListener("mouseleave", () => { UW.cx = null; soilCursor(); });
 
     UW.wat = el("div", "bms-card tp-c", p,
       `<h4>WATER</h4>
        <div class="tp-big"><div class="n" data-wt></div><span>USED TODAY</span></div>
-       <div class="tp-r" style="margin-top:8px"><span>Master valve</span><b data-wm></b></div>
-       <div class="tp-r"><span>Leak detection</span><b data-wk></b></div>`);
+       <div class="tp-r" style="margin-top:8px"><span>Master valve</span><b data-wm></b><div class="tp-sw" data-wms></div></div>`);
 
-    let v = "plan";
-    try { v = localStorage.getItem("bms_irrigation_view") || "plan"; } catch (e) {}
-    setView(v);
-  }
-  let pendSeason = null; // seasonal adjust typed and not written yet
+    // master valve = main shut-off: open / close (closing stops the zones)
+    UW.wat.querySelector("[data-wms]").onclick = () => BMS.write(W.ga.master, num(W.ga.master) ? 0 : 1);
 
-  function setView(v) {
-    UW.view = v === "list" ? "list" : "plan";
-    UW.pv.classList.toggle("hide", UW.view !== "plan");
-    UW.lv.classList.toggle("hide", UW.view !== "list");
-    UW.tg.querySelectorAll("[data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === UW.view));
-    closeWPop();
-    try { localStorage.setItem("bms_irrigation_view", UW.view); } catch (e) {}
   }
 
-  // RUN (default minutes) / STOP / CANCEL (queued)
-  const zoneBtn = (z) => BMS.write(z.run, zSt(z) ? 0 : z.min);
 
-  // zones drawn over the plan: lawn areas with heads, drip groups of the drawing, number pins
+  // run time steps: 1 min up to 10 min, then 5 min; 1..60 min
+  const durStep = (cur, d) => Math.max(1, Math.min(60, cur + d * ((d > 0 ? cur >= 10 : cur > 10) ? 5 : 1)));
+  // RUN (run time set on the card) / STOP
+  const zoneBtn = (z) => BMS.write(z.run, zSt(z) ? 0 : UW.dur[z.id] || z.min);
+
+  // zones drawn over the plan: lawn areas with heads, zone badges; soil sensor markers
+  const PIN_R = 62; // zone badge radius (plan px)
   function planZones(svg) {
     W.dim.forEach((d) => svg.querySelectorAll(wsel(d)).forEach((n) => n.classList.add("ir-dim")));
     svg.querySelectorAll("[fill]").forEach((n) => { if (n.getAttribute("fill").toLowerCase() === W.lampFill) n.classList.add("ir-dim"); });
@@ -1534,33 +1540,44 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
         const cid = `p${WPLAN}_ir_clip_${z.id}_${k}`;
         s += `<clipPath id="${cid}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22"/></clipPath>
 <rect class="ir-a" x="${x}" y="${y}" width="${w}" height="${h}" rx="22"/>
-<g clip-path="url(#${cid})">${heads(x, y, w, h).map(([hx, hy], j) => `<circle class="ir-sp" cx="${hx}" cy="${hy}" r="${z.reach}" style="animation-delay:-${(j * 0.37).toFixed(2)}s"/>`).join("")}</g>
+<g clip-path="url(#${cid})">${heads(x, y, w, h).map(([hx, hy], j) => `<circle class="ir-sp" cx="${hx}" cy="${hy}" r="${z.reach}" style="animation-delay:-${(j * 0.7).toFixed(2)}s"/>`).join("")}</g>
 ${heads(x, y, w, h).map(([hx, hy]) => `<circle class="ir-hd" cx="${hx}" cy="${hy}" r="6"/>`).join("")}`;
       });
+      // zone badge = big circle (CLIMATE tag style: plain text, no outline): ZONE n, time left or
+      // soil moisture, LEFT / SOIL; progress ring around it while the zone runs
       const [px, py] = z.pin;
-      s += `<g class="ir-pin"><circle class="c" cx="${px}" cy="${py}" r="24"/>
-<circle class="rg" cx="${px}" cy="${py}" r="31" transform="rotate(-90 ${px} ${py})" stroke-dasharray="0 999"/>
-<text class="n" x="${px}" y="${py + 7.5}" text-anchor="middle">${i + 1}</text>
-<text class="l" x="${px}" y="${py + 58}" text-anchor="middle" data-l></text></g></g>`;
+      s += `<g class="ir-pin"><circle class="c" cx="${px}" cy="${py}" r="${PIN_R}"/>
+<circle class="rg" cx="${px}" cy="${py}" r="${PIN_R + 7}" transform="rotate(-90 ${px} ${py})" stroke-dasharray="0 999"/>
+<text class="k" x="${px}" y="${py - 22}" text-anchor="middle">ZONE ${i + 1}</text>
+<text class="l" x="${px}" y="${py + 15}" text-anchor="middle" data-l></text>
+<text class="u" x="${px}" y="${py + 37}" text-anchor="middle" data-u></text></g></g>`;
+    });
+    // soil sensors: coloured ring (= chart line) + value
+    W.sensors.forEach((sn) => {
+      const [x, y] = sn.at;
+      s += `<g class="ir-sn" data-sn="${sn.id}" style="--c:${sn.color}"><circle class="r" cx="${x}" cy="${y}" r="10"/><circle class="d" cx="${x}" cy="${y}" r="3.5"/>
+<text class="t" x="${x + 18}" y="${y + 6}" data-snv></text></g>`;
     });
     lay.innerHTML = s;
     svg.appendChild(lay);
     W.zones.forEach((z) => {
       const g = lay.querySelector(`[data-z="${z.id}"]`);
-      const shapes = [];
-      (z.svg || []).forEach((d) => svg.querySelectorAll(wsel(d)).forEach((n) => { n.classList.add("ir-s"); shapes.push(n); }));
-      UW.z[z.id] = { g, shapes, l: g.querySelector("[data-l]"), rg: g.querySelector(".rg") };
-      [g, ...shapes].forEach((n) => {
-        n.addEventListener("click", (e) => { e.stopPropagation(); UW.tip.classList.remove("show"); openWPop(z, e); });
-        n.addEventListener("mouseenter", () => hiZone(z, true));
-        n.addEventListener("mouseleave", () => { hiZone(z, false); UW.tip.classList.remove("show"); });
-        n.addEventListener("mousemove", (e) => tipAt(e, zoneTip(z)));
-      });
+      UW.z[z.id] = { g, l: g.querySelector("[data-l]"), u: g.querySelector("[data-u]"), rg: g.querySelector(".rg") };
+      g.addEventListener("click", (e) => { e.stopPropagation(); UW.tip.classList.remove("show"); openWPop(z, e); });
+      g.addEventListener("mouseenter", () => hiZone(z, true));
+      g.addEventListener("mouseleave", () => { hiZone(z, false); UW.tip.classList.remove("show"); });
+      g.addEventListener("mousemove", (e) => tipAt(e, zoneTip(z)));
+    });
+    W.sensors.forEach((sn) => {
+      const g = lay.querySelector(`[data-sn="${sn.id}"]`);
+      UW.sn[sn.id] = g;
+      g.addEventListener("mouseenter", () => hiSensor(sn, true));
+      g.addEventListener("mouseleave", () => { hiSensor(sn, false); UW.tip.classList.remove("show"); });
+      g.addEventListener("mousemove", (e) => tipAt(e, `<small>SOIL SENSOR · ZONE ${W.zones.findIndex((z) => z.id === sn.zone) + 1}</small>${sn.name} · ${num(sn.ga).toFixed(0)} %`));
     });
   }
   function zoneTip(z) {
-    const st = zSt(z);
-    return `<small>ZONE ${W.zones.indexOf(z) + 1} · ${z.type}</small>${z.name} · ${st === 1 ? `<b>${mmss(num(z.left))} left</b>` : st === 2 ? "queued" : `${num(z.moist).toFixed(0)} %`}`;
+    return `<small>ZONE ${W.zones.indexOf(z) + 1} · ${z.type}</small>${z.name} · ${zSt(z) ? `<b>${mmss(num(z.left))} left</b>` : `${zMoist(z).toFixed(0)} %`}`;
   }
   function tipAt(e, html) {
     const host = BMS.planEl(WPLAN), r = host.getBoundingClientRect(), k = r.width / host.offsetWidth || 1;
@@ -1572,8 +1589,17 @@ ${heads(x, y, w, h).map(([hx, hy]) => `<circle class="ir-hd" cx="${hx}" cy="${hy
   // highlight a zone on the plan + its panel row
   function hiZone(z, on) {
     const u = UW.z[z.id];
-    if (u) { u.g.classList.toggle("sel", on); u.shapes.forEach((n) => n.classList.toggle("hl", on)); }
+    if (u) u.g.classList.toggle("sel", on);
     if (UW.rows[z.id]) UW.rows[z.id].classList.toggle("sel", on);
+  }
+  // highlight a sensor: marker on the plan + its chart line + legend row
+  function hiSensor(s, on) {
+    if (UW.sn[s.id]) UW.sn[s.id].classList.toggle("sel", on);
+    if (!UW.soil) return;
+    UW.soil.classList.toggle("hl", on);
+    const ln = UW.soil.querySelector(`[data-ln="${s.id}"]`);
+    if (ln) ln.classList.toggle("sel", on);
+    UW.soil.querySelector(`[data-sl="${s.id}"]`).classList.toggle("sel", on);
   }
 
   // ----- popover: run a zone for N minutes ----------------------------------------
@@ -1584,19 +1610,18 @@ ${heads(x, y, w, h).map(([hx, hy]) => `<circle class="ir-hd" cx="${hx}" cy="${hy
     const x = (e.clientX - r.left) / k, y = (e.clientY - r.top) / k;
     const p = el("div", "tp ir-dp", host,
       `<div class="hd"><b>${z.name}</b><div class="ib x" title="Close">${ICON.x}</div></div>
-       <div class="sub">ZONE ${W.zones.indexOf(z) + 1} · ${z.type} · ${z.flow} L/MIN · <em data-ps></em></div>
-       <div class="tp-r"><span>Soil moisture</span><b data-pm></b></div>
+       <div class="tm" data-ps></div>
+       ${zSens(z).map((s) => `<div class="tp-r"><span><i class="ir-dot" style="background:${s.color}"></i>${s.name}</span><b class="dim" data-pms="${s.id}"></b></div>`).join("")}
        <div class="tp-r"><span>Last run</span><b class="dim" data-pl></b></div>
        <div class="tp-r"><span>Run time</span><div class="tp-pm" data-d="-1">${ICON.minus}</div><b data-pd style="min-width:60px;text-align:center"></b><div class="tp-pm" data-d="1">${ICON.plus}</div></div>
        <div class="tp-btns"><button class="bms-btn" data-run>RUN</button><button class="bms-btn" data-stop>STOP</button></div>`);
     p.addEventListener("click", (ev) => ev.stopPropagation());
     p.querySelector(".x").onclick = closeWPop;
-    wpop = { p, z, dur: z.min };
+    wpop = { p, z, dur: UW.dur[z.id] || z.min }; // same run time as on the zone card
     p.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => {
-      // 1 min steps up to 10 min, then 5 min steps
-      const d = +b.dataset.d, cur = wpop.dur, step = (d > 0 ? cur >= 10 : cur > 10) ? 5 : 1;
-      wpop.dur = Math.max(1, Math.min(60, cur + d * step));
+      wpop.dur = UW.dur[z.id] = durStep(wpop.dur, +b.dataset.d); // shared with the zone card
       renderWPop();
+      renderWater();
     }));
     p.querySelector("[data-run]").onclick = () => BMS.write(z.run, wpop.dur);
     p.querySelector("[data-stop]").onclick = () => BMS.write(z.run, 0);
@@ -1610,14 +1635,12 @@ ${heads(x, y, w, h).map(([hx, hy]) => `<circle class="ir-hd" cx="${hx}" cy="${hy
     if (!wpop) return;
     const { p, z } = wpop, st = zSt(z), q = (s) => p.querySelector(s);
     const ps = q("[data-ps]");
-    ps.textContent = st === 1 ? `RUNNING · ${mmss(num(z.left))} LEFT` : st === 2 ? "QUEUED" : zDry(z) ? "DRY" : "IDLE";
-    ps.className = st ? "on" : zDry(z) ? "warn" : "";
-    q("[data-pm]").textContent = num(z.moist).toFixed(0) + " %";
-    q("[data-pm]").className = zDry(z) ? "warn" : "";
+    ps.textContent = st ? mmss(num(z.left)) : `${wpop.dur}:00`; // big time: left while running, else the run time
+    ps.classList.toggle("on", !!st);
+    zSens(z).forEach((s) => (q(`[data-pms="${s.id}"]`).textContent = num(s.ga).toFixed(0) + " %"));
     q("[data-pl]").textContent = lastRun[z.id];
     q("[data-pd]").textContent = wpop.dur + " min";
-    q("[data-run]").textContent = st === 1 ? "RESTART" : st === 2 ? "QUEUED" : "RUN";
-    q("[data-stop]").textContent = st === 2 ? "CANCEL" : "STOP";
+    q("[data-run]").textContent = st ? "RESTART" : "RUN";
   }
   function closeWPop() {
     if (!wpop) return;
@@ -1630,138 +1653,99 @@ ${heads(x, y, w, h).map(([hx, hy]) => `<circle class="ir-hd" cx="${hx}" cy="${hy
   document.body ? document.body.addEventListener("showplan", onWPlan) : document.addEventListener("DOMContentLoaded", () => document.body.addEventListener("showplan", onWPlan));
   if (window.jQuery) window.jQuery(document).ready(() => window.jQuery("body").on("showplan", onWPlan));
 
-  // ----- LIST view: supply -> master valve -> filter -> manifold (viewBox 1230 × 300) ----
-  const LX = { y: 100, main: 120, master: 380, filter: 640, prog: 875, rain: 1110, hy: 236, vy: 270, bottom: 300 };
-  const colX = (i) => 96.5 + i * 207; // card centres (6 cards, gap 14)
-  function waterListSvg() {
-    const n = W.zones.length;
-    let s = `<svg viewBox="0 0 1230 300">`;
-    const main = [`M${LX.main + 80} ${LX.y} H${LX.master - 80}`, `M${LX.master + 80} ${LX.y} H${LX.filter - 80}`, `M${LX.filter} ${LX.y + 60} V${LX.hy}`];
-    s += `<path class="pipe" d="M${colX(0)} ${LX.hy} H${colX(n - 1)}"/>`;
-    W.zones.forEach((z, i) => (s += `<path class="pipe" d="M${colX(i)} ${LX.hy} V${LX.bottom}"/>`));
-    main.forEach((d) => (s += `<path class="pipe" d="${d}"/>`));
-    main.forEach((d) => (s += `<path class="flow off" data-mf d="${d}"/>`));
-    W.zones.forEach((z, i) => (s += `<path class="flow off" data-zf="${z.id}" d="M${LX.filter} ${LX.hy} H${colX(i)} V${LX.bottom}"/>`));
-    W.zones.forEach((z, i) => {
-      const x = colX(i), y = LX.vy;
-      s += `<path class="valve" data-zv="${z.id}" d="M${x - 10} ${y - 11} H${x + 10} L${x - 10} ${y + 11} H${x + 10} Z"/>`;
+
+  // ----- soil chart (panel) -------------------------------------------------------
+  // TRENDS day chart: 00:00 … 24:00, horizontal grid + y labels, x ticks with faint verticals,
+  // dashed "now" line, lines 2 px with glow, solid cursor line + glass tooltip
+  const SC = { h: 204, x0: 30, x1: 402, y0: 8, y1: 180 }; // h fills the panel to the bottom
+  const hm = (h) => { const m = Math.round(h * 60); return String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+  function renderSoil() {
+    const svg = UW.soil && UW.soil.querySelector("[data-sg]");
+    if (!svg) return;
+    const d = new Date(), hNow = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
+    const t = [...SOIL.t, hNow];
+    const series = W.sensors.map((s) => ({ s, v: [...(SOIL.v[s.id] || []), num(s.ga)] }));
+    const all = series.flatMap((x) => x.v);
+    const lo = Math.floor((Math.min(...all) - 1) / 5) * 5, hi = Math.ceil((Math.max(...all) + 1) / 5) * 5;
+    const X = (h) => SC.x0 + ((SC.x1 - SC.x0) * h) / 24, Y = (v) => SC.y1 - ((v - lo) / (hi - lo || 1)) * (SC.y1 - SC.y0);
+    UW.sd = { series, t, X, Y, hNow }; // for the cursor
+    let g = "";
+    for (let v = lo; v <= hi; v += 5) g += `<line class="gl" x1="${SC.x0}" x2="${SC.x1}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="ax" x="${SC.x0 - 7}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end">${v}</text>`;
+    for (let h = 0; h < 24; h += 4) g += `<line class="gv" x1="${X(h)}" x2="${X(h)}" y1="${SC.y0}" y2="${SC.y1}"/><text class="ax" x="${X(h)}" y="${SC.h - 6}" text-anchor="${h ? "middle" : "start"}">${hm(h)}</text>`;
+    g += `<line class="now" x1="${X(hNow).toFixed(1)}" x2="${X(hNow).toFixed(1)}" y1="${SC.y0}" y2="${SC.y1}"/>`;
+    series.forEach(({ s, v }) => {
+      const p = v.map((y, i) => `${X(t[i]).toFixed(1)} ${Y(y).toFixed(1)}`).join("L");
+      g += `<path class="ln" data-ln="${s.id}" d="M${p}" style="stroke:${s.color};filter:drop-shadow(0 0 4px ${s.color})"/>`;
     });
-    const node = (id, name, x, icon) => `<g class="nd" data-nd="${id}">
-  <rect x="${x - 80}" y="${LX.y - 60}" width="160" height="120" rx="16"/>
-  <g class="ic" transform="translate(${x} ${LX.y - 30})">${icon}</g>
-  <text class="n" x="${x}" y="${LX.y + 4}" text-anchor="middle">${name}</text>
-  <text class="v" x="${x}" y="${LX.y + 30}" text-anchor="middle" data-v></text>
-  <text class="s" x="${x}" y="${LX.y + 48}" text-anchor="middle" data-s></text>
-</g>`;
-    s += node("main", "WATER MAIN", LX.main, ICON.dose) + node("master", "MASTER VALVE", LX.master, ICON.valve) +
-      node("filter", "FILTER", LX.filter, ICON.filter) + node("prog", "PROGRAM", LX.prog, ICON.clock) + node("rain", "RAIN SENSOR", LX.rain, ICON.cloud);
-    return s + `</svg>`;
+    svg.innerHTML = g;
+    W.sensors.forEach((s) => (UW.soil.querySelector(`[data-sl="${s.id}"] [data-slv]`).textContent = num(s.ga).toFixed(0) + " %"));
+    soilCursor();
+  }
+  // cursor at UW.cx (viewBox x): line + tooltip with the values of the nearest sample (to "now")
+  function soilCursor() {
+    const svg = UW.soil && UW.soil.querySelector("[data-sc]");
+    if (!svg || !UW.sd) return;
+    const { series, t, X, hNow } = UW.sd, cx = UW.cx, on = cx != null;
+    const cross = svg.querySelector(".cross"), tip = UW.soil.querySelector("[data-tip]");
+    cross.style.display = on ? "" : "none";
+    tip.style.display = on ? "block" : "none";
+    if (!on) return;
+    const h = Math.min(hNow, ((cx - SC.x0) / (SC.x1 - SC.x0)) * 24);
+    let i = 0;
+    t.forEach((x, k) => { if (Math.abs(x - h) < Math.abs(t[i] - h)) i = k; });
+    cross.setAttribute("x1", cx.toFixed(1));
+    cross.setAttribute("x2", cx.toFixed(1));
+    tip.innerHTML = `<small>${i === t.length - 1 ? "NOW" : hm(t[i])}</small>` +
+      series.map(({ s, v }) => `<div><i style="background:${s.color}"></i>${s.name}<b>${v[i].toFixed(1)} %</b></div>`).join("");
+    // tooltip on the side away from the cursor (the card is 408 wide)
+    const k = svg.clientWidth / 408, px = cx * k;
+    tip.style.left = (px > svg.clientWidth / 2 ? px - tip.offsetWidth - 12 : px + 12) + "px";
   }
 
   // ----- render ------------------------------------------------------------
   function renderWater() {
     if (!UW.p) return;
-    const run = W.zones.find((z) => zSt(z) === 1), queue = W.zones.filter((z) => zSt(z) === 2);
-    const auto = !!num(W.ga.auto), rain = !!num(W.ga.rain), skip = !!num(W.ga.rainSkip) && rain;
+    const auto = !!num(W.ga.auto);
     const flow = num(W.ga.flow), master = !!num(W.ga.master), leak = !!num(W.ga.leak);
-    let dry = 0;
     W.zones.forEach((z) => {
-      const st = zSt(z), m = num(z.moist), isDry = zDry(z), left = num(z.left);
-      if (isDry) dry++;
-      if (st === 1) { if (!UW.tot[z.id] || left > UW.tot[z.id]) UW.tot[z.id] = left; } else UW.tot[z.id] = 0;
-      const frac = st === 1 && UW.tot[z.id] ? left / UW.tot[z.id] : 0;
-      const txt = st === 1 ? mmss(left) : st === 2 ? "QUEUED" : isDry ? `DRY · ${m.toFixed(0)} %` : `${m.toFixed(0)} %`;
+      const st = zSt(z), m = zMoist(z), left = num(z.left);
+      if (st) { if (!UW.tot[z.id] || left > UW.tot[z.id]) UW.tot[z.id] = left; } else UW.tot[z.id] = 0;
+      const frac = st && UW.tot[z.id] ? left / UW.tot[z.id] : 0;
       // plan
       const u = UW.z[z.id];
       if (u) {
-        u.g.classList.toggle("run", st === 1);
-        u.g.classList.toggle("que", st === 2);
-        u.g.classList.toggle("dry", !st && isDry);
-        u.shapes.forEach((n) => { n.classList.toggle("run", st === 1); n.classList.toggle("dry", !st && isDry); });
-        u.l.textContent = txt;
-        u.rg.setAttribute("stroke-dasharray", `${(frac * 2 * Math.PI * 31).toFixed(1)} 999`);
+        u.g.classList.toggle("run", !!st);
+        u.l.textContent = st ? mmss(left) : `${m.toFixed(0)} %`;
+        u.u.textContent = st ? "LEFT" : "SOIL";
+        u.rg.setAttribute("stroke-dasharray", `${(frac * 2 * Math.PI * (PIN_R + 7)).toFixed(1)} 999`);
       }
-      // panel row
-      const r = UW.rows[z.id], b = r.querySelector("[data-zv]"), btn = r.querySelector("[data-zb]");
-      r.classList.toggle("run", st === 1);
-      b.textContent = st === 1 ? mmss(left) + " left" : st === 2 ? "queued" : m.toFixed(0) + " %";
-      b.className = st ? "on" : isDry ? "warn" : "";
-      btn.textContent = st === 1 ? "STOP" : st === 2 ? "CANCEL" : "RUN";
+      // panel card: big timer
+      const r = UW.rows[z.id], rq = (s) => r.querySelector(s), btn = rq("[data-zb]");
+      r.classList.toggle("run", !!st);
+      rq("[data-zs]").textContent = `SOIL ${m.toFixed(0)} %`;
+      rq("[data-zt]").textContent = st ? mmss(left) : `${UW.dur[z.id]}:00`;
+      rq("[data-zf]").style.width = (st ? (1 - frac) * 100 : 0).toFixed(1) + "%";
+      btn.textContent = st ? "STOP" : "RUN";
       btn.classList.toggle("stop", !!st);
-      // list card
-      const c = UW.cards[z.id], q = (s) => c.querySelector(s);
-      c.classList.toggle("run", st === 1);
-      c.classList.toggle("que", st === 2);
-      c.classList.toggle("dry", isDry);
-      q("[data-cm]").innerHTML = `${m.toFixed(0)}<small>%</small>`;
-      q("[data-cb]").style.width = Math.min(100, (m / 60) * 100).toFixed(0) + "%";
-      q("[data-cl]").textContent = lastRun[z.id];
-      q("[data-cs]").textContent = st === 1 ? `RUNNING · ${mmss(left)}` : st === 2 ? "QUEUED" : isDry ? "DRY · NEEDS WATER" : "IDLE";
-      q("[data-cf]").style.width = (st === 1 ? (1 - frac) * 100 : 0).toFixed(1) + "%";
-      const cb = q("[data-cr]");
-      cb.textContent = st === 1 ? "STOP" : st === 2 ? "CANCEL" : `RUN ${z.min} MIN`;
-      cb.classList.toggle("stop", !!st);
-      // manifold
-      UW.lsvg.querySelector(`[data-zf="${z.id}"]`).classList.toggle("off", st !== 1);
-      UW.lsvg.querySelector(`[data-zv="${z.id}"]`).classList.toggle("on", st === 1);
     });
-    UW.zl.querySelector("[data-zc]").textContent = dry ? `${dry} DRY` : `${W.zones.length} ZONES`;
-    UW.zl.querySelector("[data-zc]").className = dry ? "warn" : "";
-
-    // now
-    const N = UW.now, nq = (s) => N.querySelector(s), ns = nq("[data-ns]");
-    if (run) {
-      const left = num(run.left), tot = UW.tot[run.id] || left;
-      ns.textContent = "RUNNING"; ns.className = "on";
-      nq("[data-nn]").textContent = mmss(left);
-      nq("[data-nl]").textContent = `${run.name.toUpperCase()} · LEFT`;
-      nq("[data-nf]").style.width = (tot ? (1 - left / tot) * 100 : 0).toFixed(1) + "%";
-      nq("[data-nq]").textContent = queue.length ? `Next: ${queue.map((z) => z.name).join(", ")}` : "No zones waiting";
-    } else {
-      ns.textContent = skip && auto ? "RAIN SKIP" : auto ? "IDLE" : "AUTO OFF";
-      ns.className = skip && auto ? "rain" : "";
-      nq("[data-nn]").textContent = auto ? W.program.start : "—";
-      nq("[data-nl]").textContent = auto ? (skip ? "NEXT PROGRAM SKIPPED · RAIN" : `NEXT PROGRAM · ${nextProgram()}`) : "PROGRAM OFF · MANUAL ONLY";
-      nq("[data-nf]").style.width = "0%";
-      nq("[data-nq]").textContent = `Program ≈ ${progMin()} min · ${W.zones.length} zones`;
-    }
-    nq("[data-stopall]").style.visibility = run || queue.length ? "" : "hidden";
+    // sensors on the plan
+    W.sensors.forEach((s) => { const g = UW.sn[s.id]; if (g) g.querySelector("[data-snv]").textContent = num(s.ga).toFixed(0) + " %"; });
 
     // program
-    const P2 = UW.prog, ps = P2.querySelector("[data-ps]");
-    ps.textContent = auto ? (skip ? "RAIN SKIP" : "AUTO") : "OFF";
-    ps.className = auto ? (skip ? "rain" : "on") : "";
-    P2.querySelector("[data-auto]").classList.toggle("on", auto);
-    P2.querySelector("[data-rs]").classList.toggle("on", !!num(W.ga.rainSkip));
-    if (pendSeason != null && num(W.ga.season) === pendSeason) pendSeason = null;
-    P2.querySelector("[data-sv]").textContent = (pendSeason != null ? pendSeason : num(W.ga.season) || 100) + " %";
-    const rn = P2.querySelector("[data-rn]");
-    rn.textContent = rain ? "RAIN" : `DRY · ${W.forecast}`;
-    rn.className = rain ? "warn" : "dim";
+    UW.prog.querySelector("[data-auto]").classList.toggle("on", auto);
+    const pa = UW.prog.querySelector("[data-pa]");
+    pa.textContent = auto ? `NEXT · ${nextProgram()} ${W.program.start} · ≈ ${progMin()} MIN` : "OFF · MANUAL ONLY";
+    pa.className = auto ? "on" : "";
+
+    renderSoil();
 
     // water
     nWater(UW.wat.querySelector("[data-wt]"), num(W.ga.today));
     const wm = UW.wat.querySelector("[data-wm]");
-    wm.textContent = master ? `OPEN · ${flow.toFixed(0)} l/min` : "CLOSED";
+    wm.textContent = master ? (flow > 0 ? `OPEN · ${flow.toFixed(0)} l/min` : "OPEN") : "CLOSED";
     wm.className = master ? "" : "dim";
-    const wk = UW.wat.querySelector("[data-wk]");
-    wk.textContent = leak ? "LEAK · MASTER CLOSED" : "OK";
-    wk.className = leak ? "warn" : "";
+    UW.wat.querySelector("[data-wms]").classList.toggle("on", master);
 
-    // manifold nodes
-    const nd = (id) => UW.lsvg.querySelector(`[data-nd="${id}"]`), setN = (id, v, s) => { nd(id).querySelector("[data-v]").textContent = v; nd(id).querySelector("[data-s]").textContent = s; };
-    nd("main").classList.toggle("on", flow > 0);
-    setN("main", `${flow.toFixed(0)} L/MIN`, `TODAY ${Math.round(num(W.ga.today)).toLocaleString("en-US").replace(/,/g, " ")} L`);
-    nd("master").classList.toggle("on", master);
-    nd("master").classList.toggle("warn", leak);
-    setN("master", leak ? "CLOSED" : master ? "OPEN" : "CLOSED", leak ? "LEAK" : "LEAK CHECK OK");
-    nd("filter").classList.toggle("on", flow > 0);
-    setN("filter", "OK", "DISC · 130 µM");
-    nd("prog").classList.toggle("on", auto && !skip);
-    setN("prog", auto ? W.program.start : "OFF", auto ? (skip ? "SKIPPED · RAIN" : `NEXT · ${nextProgram()}`) : "MANUAL ONLY");
-    nd("rain").classList.toggle("rain", rain);
-    setN("rain", rain ? "RAIN" : "DRY", `FORECAST ${W.forecast}`);
-    UW.lsvg.querySelectorAll("[data-mf]").forEach((p) => p.classList.toggle("off", !(flow > 0)));
     renderWPop();
   }
   function nWater(e, l) { e.innerHTML = `${Math.round(l).toLocaleString("en-US").replace(/,/g, " ")}<small>L</small>`; }
@@ -1775,84 +1759,84 @@ ${heads(x, y, w, h).map(([hx, hy]) => `<circle class="ir-hd" cx="${hx}" cy="${hy
   }
 
   function bindWater() {
-    const all = [...Object.values(W.ga), ...W.zones.flatMap((z) => [z.sts, z.left, z.moist])];
+    const all = [...Object.values(W.ga), ...W.zones.flatMap((z) => [z.sts, z.left]), ...W.sensors.map((s) => s.ga)];
     let raf = 0;
     const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; renderWater(); }); };
     all.forEach((ga) => BMS.listen(ga, later));
     BMS.listen(W.ga.leak, leakAlarm);
     setInterval(later, 30000); // next program day / clock
+    soilHistInit();
     renderWater();
     leakAlarm();
   }
 
   // ----- demo simulator: irrigation controller (stand only) --------------------
-  // one zone at a time, the others wait in a queue; minutes written to "run" start / restart,
-  // 0 stops (the next queued zone starts). Counts water and raises the soil moisture.
-  const WS = { cur: null, queue: [], t0: 0, k: 0 };
+  // zones run independently (both at once is fine): minutes written to "run" start / restart a
+  // zone, 0 stops it. Starting a zone opens the master valve; closing the master valve (toggle)
+  // stops all zones; a leak closes it. Static demo: only the timers and the water counter run,
+  // soil moisture and flow do not follow a model.
+  const WS = { run: {} }; // zone id -> start time (ms)
   function simWaterInit() {
     const S = window.SIM, D = W.demo;
     const init = (ga, v) => { if (S.values[ga] == null) S.set(ga, v); };
-    init(W.ga.auto, 1); init(W.ga.rainSkip, 1); init(W.ga.rain, 0); init(W.ga.season, D.season);
-    init(W.ga.today, D.today); init(W.ga.leak, 0); init(W.ga.stopAll, 0);
-    W.zones.forEach((z) => { init(z.moist, D.moist[z.id]); init(z.sts, 0); init(z.left, 0); });
+    init(W.ga.auto, 1); init(W.ga.today, D.today); init(W.ga.leak, 0); init(W.ga.stopAll, 0); init(W.ga.master, 1);
+    W.sensors.forEach((s) => init(s.ga, D.soil[s.id]));
+    W.zones.forEach((z) => { init(z.sts, 0); init(z.left, 0); });
     const z = D.run && W.zones.find((x) => x.id === D.run.id);
     if (z && !num(z.sts)) wsStart(z, D.run.left, D.run.min);
     wsMaster();
   }
+  const wsZones = () => W.zones.filter((z) => WS.run[z.id]);
   function wsStart(z, left, minutes) {
     const S = window.SIM;
-    WS.cur = z;
-    WS.t0 = Date.now() - (minutes * 60 - left) * 1000;
+    WS.run[z.id] = Date.now() - (minutes * 60 - left) * 1000;
     S.set(z.left, left);
     S.set(z.sts, 1);
+    if (!num(W.ga.leak) && !num(W.ga.master)) S.set(W.ga.master, 1); // the controller opens the master valve
   }
-  function wsFinish() {
-    const S = window.SIM, z = WS.cur;
-    if (!z) return;
-    const ran = Math.max(1, Math.round((Date.now() - WS.t0) / 60000));
-    lastRun[z.id] = `TODAY ${hhmm(new Date(WS.t0))} · ${ran} min`;
-    WS.cur = null;
+  function wsFinish(z) {
+    const S = window.SIM, t0 = WS.run[z.id];
+    if (!t0) return;
+    const ran = Math.max(1, Math.round((Date.now() - t0) / 60000));
+    lastRun[z.id] = `TODAY ${hhmm(new Date(t0))} · ${ran} min`;
+    delete WS.run[z.id];
     S.set(z.left, 0);
     S.set(z.sts, 0);
-    const n = WS.queue.shift();
-    if (n) wsStart(n.z, n.min * 60, n.min);
-    wsMaster();
   }
   function wsMaster() {
     const S = window.SIM, set = (ga, v) => { if (S.values[ga] !== v) S.set(ga, v); };
-    const open = !!WS.cur && !num(W.ga.leak);
-    set(W.ga.master, open ? 1 : 0);
-    set(W.ga.flow, open ? +(WS.cur.flow + (Math.random() - 0.5) * 0.8).toFixed(1) : 0);
+    if (num(W.ga.leak)) set(W.ga.master, 0);
+    const open = !!num(W.ga.master), zs = wsZones();
+    set(W.ga.flow, open && zs.length ? zs.reduce((a, z) => a + z.flow, 0) : 0); // fixed: sum of the zones running
   }
   function simulateWater() {
     const S = window.SIM;
     W.zones.forEach((z) => BMS.listen(z.run, (v) => {
       const m = +v || 0;
       if (m > 0) {
-        if (WS.cur === z) { S.set(z.left, m * 60); WS.t0 = Date.now(); UW.tot[z.id] = 0; }
-        else if (!WS.cur) wsStart(z, m * 60, m);
-        else if (!WS.queue.some((q) => q.z === z)) { WS.queue.push({ z, min: m }); S.set(z.sts, 2); }
-      } else if (WS.cur === z) wsFinish();
-      else if (WS.queue.some((q) => q.z === z)) { WS.queue = WS.queue.filter((q) => q.z !== z); S.set(z.sts, 0); }
+        if (WS.run[z.id]) { S.set(z.left, m * 60); WS.run[z.id] = Date.now(); UW.tot[z.id] = 0; }
+        else wsStart(z, m * 60, m);
+      } else wsFinish(z);
       wsMaster();
     }));
     BMS.listen(W.ga.stopAll, (v) => {
       if (!+v) return;
-      WS.queue.forEach((q) => S.set(q.z.sts, 0));
-      WS.queue = [];
-      wsFinish();
+      W.zones.forEach(wsFinish);
       S.set(W.ga.stopAll, 0);
+      wsMaster();
     });
+    // master valve closed by the user -> the zones stop
+    BMS.listen(W.ga.master, (v) => { if (!+v) { W.zones.forEach(wsFinish); setTimeout(wsMaster, 0); } });
     BMS.listen(W.ga.leak, () => setTimeout(wsMaster, 0));
     setInterval(() => {
-      const z = WS.cur;
-      if (z) {
+      const zs = wsZones();
+      if (zs.length) S.set(W.ga.today, +(num(W.ga.today) + num(W.ga.flow) / 60).toFixed(1));
+      zs.forEach((z) => {
         const left = num(z.left) - 1;
-        S.set(W.ga.today, +(num(W.ga.today) + num(W.ga.flow) / 60).toFixed(1));
-        if (left <= 0) wsFinish();
+        if (left <= 0) wsFinish(z);
         else S.set(z.left, left);
-      }
-      if (++WS.k % 5 === 0) W.zones.forEach((x) => S.set(x.moist, +Math.max(5, Math.min(60, num(x.moist) + (x === WS.cur ? 0.25 : -0.01))).toFixed(2)));
+      });
+      // static demo: soil moisture stays as in W.demo.soil (no physics, only the timers run)
       wsMaster();
     }, 1000);
   }

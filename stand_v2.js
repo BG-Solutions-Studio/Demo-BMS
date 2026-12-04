@@ -87,13 +87,19 @@
   // energy: strings, inverter, battery, grid, EV; panel 17 (string PV2) is weak
   SIM.bootEnergy(BMS.ENERGY, { fault: 17, today: 24.6, peak: 6800, soc: 64, ev: 7400, evSoc: 52 });
 
-  // clocks of pages built after the core's first tick: fill them at once (core refreshes every 10 s)
-  const fillClocks = () => {
-    const src = [...document.querySelectorAll(".bms-clock")].find((c) => c.innerHTML.trim());
-    if (src) document.querySelectorAll(".bms-clock").forEach((c) => { if (!c.innerHTML.trim()) c.innerHTML = src.innerHTML; });
-  };
-  document.addEventListener("DOMContentLoaded", () => setTimeout(fillClocks, 50));
-  document.body.addEventListener("showplan", () => setTimeout(fillClocks, 50));
+  // static demo: the header clock shows a fixed demo time (DEMO_CLOCK.start) and does not tick.
+  // Internal time still runs (timers, counters). The core rewrites .bms-clock every 10 s,
+  // so an observer pins the fixed text back before the next paint (no flicker).
+  const DC = window.DEMO_CLOCK;
+  const d0 = DC ? new DC.RealDate(DC.start) : new Date();
+  const CLOCK =
+    d0.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) +
+    "<span>" + d0.toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short" }).toUpperCase() + "</span>";
+  const pinClocks = () => document.querySelectorAll(".bms-clock").forEach((c) => { if (c.innerHTML !== CLOCK) c.innerHTML = CLOCK; });
+  new MutationObserver(pinClocks).observe(document.getElementById("stage") || document.body, { childList: true, subtree: true, characterData: true });
+  document.addEventListener("DOMContentLoaded", () => setTimeout(pinClocks, 50));
+  document.body.addEventListener("showplan", () => setTimeout(pinClocks, 50));
+  pinClocks();
 
   // first plan: #plan=N in the URL, else the last one shown, else HOME (public version: ENERGY)
   const first = PUBLIC ? 30 : 1;
