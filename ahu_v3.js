@@ -1,7 +1,6 @@
 "use strict";
 // =====================================================================
-// AHU v3 — air handling unit, page VENTILATION of the TECHNICAL tab (WORK FILE, not in index.html
-//   yet: loaded by ahu_lab_v3.html; index.html still has ahu_v1.js)
+// AHU v3 — air handling unit, page VENTILATION of the TECHNICAL tab (plan 73); loaded by index.html
 //   v3: MODE + SETPOINT merged into one compact card (no gauge ring): supply air + flame, SET − / +,
 //       range bar in the CLIMATE heating colours, status line, BOOST. Rest = v2.
 //       v3.1: setpoint slider draggable + scale (1° ticks), warm glow on the card while heating;
@@ -21,7 +20,7 @@
 //     - panel: MODE OFF / ECO / COMFORT + BOOST, SETPOINT gauge, SUPPLY AIR trend 24 h (supply + outdoor),
 //       weekly SCHEDULE; under the scheme: ENERGY (no card) - now / today
 //   Parts = the 3D renders from technical/img/ahu (tools/ahu_images_v1.ps1).
-// Needs bms_demo_v12.js and technical_v8.js (loaded before this file). Optional: climate_v27.js (gauge).
+// Needs bms_demo_v12.js and technical_v8.js (loaded before this file).
 // DEMO: static values from AH.demo; only what the user switches changes (mode, setpoint).
 // =====================================================================
 (function () {
