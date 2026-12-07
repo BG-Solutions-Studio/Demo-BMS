@@ -123,9 +123,9 @@
       // heating curve: buffer flow setpoint vs. outdoor temperature. out = fixed outdoor points (°C),
       // pts = one group per point (flow setpoint °C, written when the user drags a point),
       // set = current setpoint from the curve (status), min / max = Y axis and limits
-      // 4 points, 15 °C apart: the outdoor temperature now (≈ 23 °C) lies between +15 and +30
-      curve: { out: [-15, 0, 15, 30], pts: ["12/5/1", "12/5/2", "12/5/3", "12/5/4"], set: "12/5/10",
-        min: 20, max: 50, step: 0.5, demo: [45, 39, 33, 27] },
+      // 6 points, 10 °C apart (-20 … +30); the outdoor temperature now (≈ 23 °C) lies between +20 and +30 (curve bends: steeper when cold)
+      curve: { out: [-20, -10, 0, 10, 20, 30], pts: ["12/5/1", "12/5/2", "12/5/3", "12/5/4", "12/5/5", "12/5/6"], set: "12/5/10",
+        min: 20, max: 50, step: 0.5, demo: [49, 44, 39.5, 35.5, 32, 29] },
       // underfloor circuits: on = enable, flow / return °C, pump = status
       circuits: [
         { id: "gf", name: "Ground floor", sub: "UNDERFLOOR · 6 ZONES", on: "12/4/1", flow: "12/4/2", ret: "12/4/3", pump: "12/4/4" },
@@ -408,9 +408,10 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
 .th-pop .tq-th { margin-top:10px; }
 /* heating curve card (panel; neon chart, draggable points) */
 .th-cv { flex:none; }
-.th-cv h4 em { font-size:12px; letter-spacing:.08em; font-variant-numeric:tabular-nums; }
-.th-cv h4 em span { opacity:.6; margin:0 2px; }
-.th-cv h4 em b { color:${HOT}; font-weight:600; text-shadow:0 0 8px rgba(255,176,112,.7); }
+.th-cv .th-sub { margin:14px 0 2px; font-size:11px; font-weight:600; letter-spacing:.16em; color:${T.dim}; display:flex; justify-content:space-between; } /* = card title, in-card section */
+.th-cv .th-sub em { font-size:12px; letter-spacing:.08em; font-variant-numeric:tabular-nums; }
+.th-cv .th-sub em span { opacity:.6; margin:0 2px; }
+.th-cv .th-sub em b { color:${HOT}; font-weight:600; text-shadow:0 0 8px rgba(255,176,112,.7); }
 .th-cv svg { display:block; width:100%; height:auto; overflow:visible; touch-action:none; user-select:none; }
 .th-cv .gr { stroke:rgba(255,255,255,.06); stroke-width:1; }
 .th-cv .gr.z { stroke:rgba(255,255,255,.14); }
@@ -1098,15 +1099,26 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
   }
 
   // ----- heating curve card (panel): flow setpoint vs. outdoor temperature, points dragged vertically -----
-  const CV = { w: 408, h: 194, x0: 50, x1: 396, y0: 16, y1: 150 }; // chart box (viewBox units)
+  const CV = { w: 408, h: 264, x0: 50, x1: 396, y0: 16, y1: 220 }; // chart box (viewBox units)
   let cvDrag = null; // { i, v } while a point is dragged
   const cvVals = () => H.curve.pts.map((ga, i) => (cvDrag && cvDrag.i === i ? cvDrag.v : num(ga)));
-  // flow setpoint for an outdoor temperature (piecewise linear, flat outside the first / last point)
+  // smooth curve through the points: monotone cubic (Fritsch-Carlson), no overshoot between points
+  function cvTan(X, v) {
+    const n = X.length, d = [], m = [];
+    for (let i = 0; i < n - 1; i++) d.push((v[i + 1] - v[i]) / (X[i + 1] - X[i]));
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (2 * d[i - 1] * d[i]) / (d[i - 1] + d[i]);
+    return m;
+  }
+  // flow setpoint for an outdoor temperature (same smooth curve, flat outside the first / last point)
   function curveAt(o, vals = cvVals()) {
-    const X = H.curve.out;
+    const X = H.curve.out, n = X.length;
     if (o <= X[0]) return vals[0];
-    for (let i = 1; i < X.length; i++) if (o <= X[i]) return vals[i - 1] + ((vals[i] - vals[i - 1]) * (o - X[i - 1])) / (X[i] - X[i - 1]);
-    return vals[vals.length - 1];
+    if (o >= X[n - 1]) return vals[n - 1];
+    const m = cvTan(X, vals);
+    let i = 0; while (o > X[i + 1]) i++;
+    const h = X[i + 1] - X[i], t = (o - X[i]) / h, t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * vals[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * vals[i + 1] + (t3 - t2) * h * m[i + 1];
   }
   const cvX = (o) => { const X = H.curve.out; return CV.x0 + ((o - X[0]) / (X[X.length - 1] - X[0])) * (CV.x1 - CV.x0); };
   const cvY = (t) => CV.y1 - ((t - H.curve.min) / (H.curve.max - H.curve.min)) * (CV.y1 - CV.y0);
@@ -1114,7 +1126,7 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
   function buildCurve(parent) {
     const C = H.curve, X = C.out;
     let grid = "";
-    for (let o = X[0]; o <= X[X.length - 1]; o += 5) {
+    for (let o = X[0]; o <= X[X.length - 1]; o += 10) { // one line per curve point
       grid += `<line class="gr${o === 0 ? " z" : ""}" x1="${cvX(o)}" x2="${cvX(o)}" y1="${CV.y0}" y2="${CV.y1}"/>`;
       if (o % 10 === 0) grid += `<text class="ax" x="${cvX(o)}" y="${CV.y1 + 18}" text-anchor="middle">${o > 0 ? "+" : ""}${o}°</text>`;
     }
@@ -1122,8 +1134,10 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
       grid += `<line class="gr" x1="${CV.x0}" x2="${CV.x1}" y1="${cvY(t)}" y2="${cvY(t)}"/>`;
       if (t % 10 === 0) grid += `<text class="ax" x="${CV.x0 - 8}" y="${cvY(t) + 4}" text-anchor="end">${t}°</text>`;
     }
-    const box = el("div", "bms-card tp-c th-cv", parent,
-      `<h4>HEATING CURVE <em data-cvn></em></h4>
+    parent.classList.add("th-cv"); // circuits + curve = one card (one system)
+    const box = parent;
+    box.insertAdjacentHTML("beforeend",
+      `<div class="th-sub">HEATING CURVE <em data-cvn></em></div>
        <svg viewBox="0 0 ${CV.w} ${CV.h}">
          <defs>
            <linearGradient id="thCvL" gradientUnits="userSpaceOnUse" x1="${CV.x0}" y1="0" x2="${CV.x1}" y2="0">
@@ -1175,7 +1189,13 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
     if (!UH.cv) return;
     const X = H.curve.out, sv = UH.cv, vals = cvVals();
     const pts = X.map((o, i) => [cvX(o), cvY(vals[i])]);
-    const line = "M" + pts.map((p) => p.map((n) => n.toFixed(1)).join(" ")).join(" L");
+    // cubic Bezier segments = the Hermite curve of curveAt() (control points at 1/3 of each segment)
+    const m = cvTan(X, vals), P = (o, t) => cvX(o).toFixed(1) + " " + cvY(t).toFixed(1);
+    let line = "M" + P(X[0], vals[0]);
+    for (let i = 0; i < X.length - 1; i++) {
+      const h = (X[i + 1] - X[i]) / 3;
+      line += ` C${P(X[i] + h, vals[i] + m[i] * h)} ${P(X[i + 1] - h, vals[i + 1] - m[i + 1] * h)} ${P(X[i + 1], vals[i + 1])}`;
+    }
     sv.querySelector("[data-ln]").setAttribute("d", line);
     sv.querySelector("[data-ar]").setAttribute("d", `${line} V${CV.y1} H${CV.x0} Z`);
     pts.forEach(([x, y], i) => {
@@ -1240,12 +1260,11 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
     UH.dhw.querySelector("[data-eh2]").onclick = toggleHeater;
 
     // 3. circuits
-    UH.circ = el("div", "bms-card tp-c", p, `<h4>HEATING CIRCUITS</h4>` +
+    UH.circ = el("div", "bms-card tp-c", p, `<h4>SPACE HEATING</h4>` +
       H.circuits.map((c) => `<div class="tp-r"><span>${c.name}</span><b data-crv="${c.id}"></b><div class="tp-sw" data-crs="${c.id}"></div></div>`).join(""));
     H.circuits.forEach((c) => (UH.circ.querySelector(`[data-crs="${c.id}"]`).onclick = () => BMS.write(c.on, num(c.on) ? 0 : 1)));
 
-    // 4. heating curve
-    buildCurve(p);
+    buildCurve(UH.circ); // 4. heating curve in the same card
   }
 
   // ----- popovers on the scheme: heat pump / buffer / hot water tank -----
