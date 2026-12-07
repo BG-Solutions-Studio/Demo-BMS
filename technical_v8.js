@@ -1,6 +1,8 @@
 "use strict";
 // =====================================================================
 // TECHNICAL v8 — technical systems, one tab with its own side menu (like the LIGHTS floors)
+//   POOL v8.1: water temperature = compact thermostat TE.thermo (= AHU card, no boost: − / +, slider,
+//     1° scale, warm glow while heating), no divider above the Regulator switch.
 //   POOL v8: water temperature on the pool in font-weight 500; no LIGHTS card on the panel (lights
 //     only in the "Pool" popover); card FILTRATION PUMP -> PUMP.
 //   HEATING v8 (later): circuit / outlet pumps = the pool pump icon (spins while running); heat pump =
@@ -253,11 +255,51 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
 .tp-ring small { display:block; margin-top:-6px; font-size:10px; font-weight:600; letter-spacing:.18em; color:${T.dim}; }
 .tp-ring.warn b { color:${AMBER}; }
 .tp-svg .lb.heat { fill:${HOT}; }
-/* pool: water temperature card with the CLIMATE thermostat gauge */
+/* pool: water temperature card (compact thermostat TE.thermo; CLIMATE gauge rules kept for HEATING popovers) */
 .tp-main .cl-gauge { margin:2px auto 0; }
 .tp-main .tp-tg { margin-top:4px; }
 .tp-main .tp-temp .n { font-size:56px; }
 .tp-main .tp-temp .set b { font-size:22px; }
+/* compact thermostat (TE.thermo) = AHU card: kinds heat / hold / off, glow behind the card while heating */
+.tq-card { isolation:isolate; }
+.bms-card.tq-card { position:relative; } /* popovers (.tp) stay absolute */
+.tq-card::before { content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity .6s;
+  background:radial-gradient(90% 70% at 12% 40%, rgba(255,90,60,.20), rgba(255,90,60,0) 70%), radial-gradient(70% 60% at 100% 100%, rgba(255,176,112,.10), rgba(255,176,112,0) 70%); }
+.tq-card.heat::before { opacity:1; }
+.tq-th { display:flex; align-items:center; gap:14px; margin-top:14px; }
+.tq-th .fl { flex:none; width:30px; height:30px; color:${T.dim}; transition:color .3s, filter .3s; }
+.tq-th .fl svg { display:block; width:100%; height:100%; }
+.tq-card.heat .tq-th .fl { color:#ff6a4d; filter:drop-shadow(0 0 6px rgba(255,90,60,.8)) drop-shadow(0 0 14px rgba(255,90,60,.45)); }
+.tq-card.hold .tq-th .fl { color:#ffb070; filter:drop-shadow(0 0 8px rgba(255,176,112,.5)); }
+.tq-th .act b { font-size:44px; font-weight:300; line-height:1; color:#fff; font-variant-numeric:tabular-nums; }
+.tq-th .act u { text-decoration:none; font-size:18px; color:${T.dim}; margin-left:3px; }
+.tq-th .act small { display:block; margin-top:4px; font-size:10px; font-weight:600; letter-spacing:.16em; color:${T.dim}; }
+.tq-th .set { margin-left:auto; display:flex; align-items:center; gap:10px; }
+.tq-th .set > div:not(.tp-pm) { position:relative; text-align:center; min-width:62px; line-height:36px; } /* value centred on − / +, SET above */
+.tq-th .set small { position:absolute; left:0; right:0; bottom:100%; line-height:1; font-size:10px; font-weight:600; letter-spacing:.16em; color:${T.dim}; }
+.tq-th .set b { font-size:24px; font-weight:500; font-variant-numeric:tabular-nums; transition:color .3s, text-shadow .3s; }
+.tq-card.heat .tq-th .set b { color:#ff7a5c; text-shadow:0 0 8px rgba(255,90,60,.6); }
+.tq-card.hold .tq-th .set b { color:#ffc48a; }
+.tq-card.off .tq-th .set b { color:${T.dim}; }
+.tq-th .tp-pm { width:36px; height:36px; border-radius:18px; }
+.tq-rg { position:relative; height:30px; margin-top:20px; cursor:pointer; touch-action:none; }
+.tq-rg .tr { position:absolute; left:0; right:0; top:8px; height:14px; border-radius:7px; background:rgba(255,255,255,.08); }
+.tq-rg .tr i { position:absolute; left:0; top:0; bottom:0; border-radius:7px; background:linear-gradient(90deg, #ffd9a0, #ffb070); transition:width .3s, background .3s; }
+.tq-card.heat .tq-rg .tr i { background:linear-gradient(90deg, #ffc46b, #ff3b5c); }
+.tq-card.off .tq-rg .tr i { background:linear-gradient(90deg, #4d535e, #6b717c); }
+.tq-rg s { position:absolute; top:4px; width:1px; height:22px; margin-left:-.5px; background:#fff; transition:left .3s; } /* actual temperature = a tick across the track */
+.tq-rg u { position:absolute; top:8.5px; width:13px; height:13px; margin-left:-6.5px; border-radius:50%; background:#fff; cursor:grab; transition:left .3s, filter .3s; filter:drop-shadow(0 0 5px #ffb070) drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+.tq-card.heat .tq-rg u { filter:drop-shadow(0 0 5px #ff5a4e) drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+.tq-card.off .tq-rg u { background:#9aa0a8; filter:none; }
+.tq-rg.drag u, .tq-rg.drag .tr i { transition:none; }
+.tq-rg.drag u { cursor:grabbing; }
+.tq-sca { position:relative; height:22px; margin:2px 0 12px; }
+.tq-sca b { position:absolute; top:0; width:1px; height:4px; margin-left:-.5px; background:rgba(255,255,255,.18); }
+.tq-sca b.mj { height:7px; background:rgba(255,255,255,.4); }
+.tq-sca span { position:absolute; top:10px; transform:translateX(-50%); font-size:9px; font-weight:600; letter-spacing:.04em; color:${T.dim}; font-variant-numeric:tabular-nums; }
+.tq-card.off .tq-th, .tq-card.off .tq-rg, .tq-card.off .tq-sca { opacity:.45; }
+/* the switch row under the thermostat: no divider line above it */
+.tq-card .tp-tg { border-top:0; }
 .tp-svg .cover { transition:width .25s linear; }
 .tp-svg .edge { transition:x .25s linear; }
 .tp-svg .ok { fill:${T.accent}; }
@@ -358,10 +400,12 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
 .tp-svg .arw { fill:none; stroke:rgba(255,255,255,.45); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .tp-svg .th-hit { fill:transparent; stroke:transparent; stroke-width:1.5; cursor:pointer; transition:fill .2s, stroke .2s; }
 .tp-svg .th-hit:hover { fill:rgba(255,255,255,.04); stroke:rgba(255,255,255,.3); }
-.th-mode .bms-btn { height:44px; font-size:12px; letter-spacing:.14em; }
+/* HEAT PUMP OFF / HEATING / HOT WATER: the same .tp-btns size as POOL / AHU (one button size everywhere) */
 .th-pop .top em.hot, .th-pop .tp-r b.hot { color:${HOT}; }
 .th-pop .tp-temp .set small { white-space:nowrap; }
 .th-pop .cl-gauge { margin:0 auto; }
+.th-pop.th-dhw { width:390px; } /* hot water popover: room for the compact thermostat row */
+.th-pop .tq-th { margin-top:10px; }
 /* heating curve card (panel; neon chart, draggable points) */
 .th-cv { flex:none; }
 .th-cv h4 em { font-size:12px; letter-spacing:.08em; font-variant-numeric:tabular-nums; }
@@ -469,7 +513,7 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
 .ir-dp .sub em.warn { color:${AMBER}; }
 .ir-dp .tm { margin:10px 0 12px; font-size:44px; font-weight:300; line-height:1; font-variant-numeric:tabular-nums; color:${T.dim}; } /* = zone card timer */
 .ir-dp .tm.on { color:${T.text}; }
-.ir-dp .tp-btns .bms-btn { height:34px; }
+/* popover buttons: the same .tp-btns size as the panels (30 px) */
 .ir-dp .ib { width:24px; height:24px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:${T.dim}; }
 .ir-dp .ib:hover { color:${T.text}; }
 .ir-dp .ib svg { display:block; width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
@@ -524,6 +568,71 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
     fan: `<circle r="58"/><g class="spin" data-fan>${[0, 120, 240].map((a) => `<path transform="rotate(${a})" d="M0 0 C 10 -12 30 -30 8 -46 C -4 -36 -6 -14 0 0"/>`).join("")}<circle r="6"/></g>`,
   };
 
+
+  // -------------------------------------------------------------------
+  // Compact thermostat (= AHU card in ahu_v3.js, the CLIMATE gauge made straight): icon (flame = heat,
+  // check = holding), actual temperature, SET with − / +, slider (drag / click, 1° scale), warm glow on
+  // the card while heating. Kinds as CLIMATE autoKind (heat only): off = regulator off, heat = SET above
+  // the actual + 0.2, else hold. Used by POOL; HEATING / AHU can use it later (TE.thermo).
+  //   TE.thermo(card, { min, max, step, label, write(v) }) -> { update({ set, act, reg }) }
+  // -------------------------------------------------------------------
+  const TQ_ICON = {
+    flame: '<svg viewBox="0 0 24 24"><path d="M12.5 2c.8 3.6-2.6 5.2-2.6 8.6 0 1.7 1.2 3 2.8 3 1.4 0 2.4-1 2.4-2.4 0-1.3-.6-2.2-.9-3.3 2.4 1.3 4.3 3.9 4.3 7 0 3.6-2.9 6.6-6.5 6.6S5.5 18.5 5.5 14.9C5.5 9.3 11.9 7.3 12.5 2Z" fill="currentColor"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/></svg>',
+  };
+  TE.thermo = function (card, o) {
+    const pos = (k) => `calc(7px + (100% - 14px) * ${Math.max(0, Math.min(1, k)).toFixed(4)})`; // knob stays inside the 14 px track
+    const kf = (v) => (v - o.min) / (o.max - o.min);
+    let sca = "";
+    for (let v = Math.ceil(o.min); v <= o.max; v++) {
+      const mj = (v - Math.ceil(o.min)) % 2 === 0;
+      sca += `<b${mj ? ' class="mj"' : ""} style="left:${pos(kf(v))}"></b>` + (mj ? `<span style="left:${pos(kf(v))}">${v}°</span>` : "");
+    }
+    card.classList.add("tq-card");
+    const w = el("div", "tq", card,
+      `<div class="tq-th"><i class="fl" data-fl></i>
+         <div class="act"><div><b data-ta></b><u>°C</u></div><small>${o.label || "ACTUAL"}</small></div>
+         <div class="set"><div class="tp-pm" data-st="-1">${ICON.minus}</div><div><small>SET</small><b data-sv></b></div><div class="tp-pm" data-st="1">${ICON.plus}</div></div></div>
+       <div class="tq-rg" data-rg title="Drag to set"><div class="tr"><i data-rf></i></div><s data-ra></s><u data-rk></u></div>
+       <div class="tq-sca">${sca}</div>`);
+    const q = (s) => w.querySelector(s), rg = q("[data-rg]");
+    let st = { set: o.min, act: o.min, reg: true }, pend = null, t = 0, kind = "";
+    function draw() {
+      const set = pend != null ? pend : st.set;
+      const k = !st.reg ? "off" : set - st.act > 0.2 ? "heat" : "hold";
+      ["heat", "hold", "off"].forEach((x) => card.classList.toggle(x, k === x));
+      if (k !== kind) { kind = k; q("[data-fl]").innerHTML = k === "hold" ? TQ_ICON.check : TQ_ICON.flame; }
+      q("[data-ta]").textContent = f1(st.act);
+      q("[data-sv]").textContent = f1(set) + "°";
+      q("[data-rf]").style.width = `calc(14px + (100% - 14px) * ${Math.max(0, Math.min(1, kf(set))).toFixed(4)})`;
+      q("[data-ra]").style.left = pos(kf(st.act));
+      q("[data-rk]").style.left = pos(kf(set));
+    }
+    // shown at once, written 700 ms after the last change (as CLIMATE)
+    function setTo(v) {
+      v = Math.max(o.min, Math.min(o.max, Math.round(v / o.step) * o.step));
+      if (v === (pend != null ? pend : st.set)) return;
+      pend = v;
+      draw();
+      clearTimeout(t);
+      t = setTimeout(() => { o.write(pend); }, 700);
+    }
+    w.querySelectorAll("[data-st]").forEach((b) => (b.onclick = () => setTo((pend != null ? pend : st.set) + +b.dataset.st * o.step)));
+    const atX = (e) => { const r = rg.getBoundingClientRect(), in7 = (7 * r.width) / (rg.offsetWidth || r.width); return o.min + Math.max(0, Math.min(1, (e.clientX - r.left - in7) / (r.width - 2 * in7))) * (o.max - o.min); };
+    rg.addEventListener("pointerdown", (e) => { e.preventDefault(); try { rg.setPointerCapture(e.pointerId); } catch (_) {} rg.classList.add("drag"); setTo(atX(e)); });
+    rg.addEventListener("pointermove", (e) => { if (rg.classList.contains("drag")) setTo(atX(e)); });
+    const up = () => rg.classList.remove("drag");
+    rg.addEventListener("pointerup", up);
+    rg.addEventListener("pointercancel", up);
+    return {
+      el: w,
+      update(s) {
+        st = { ...st, ...s };
+        if (pend != null && Math.abs(st.set - pend) < 1e-6) pend = null; // the status confirmed the write
+        draw();
+      },
+    };
+  };
   // -------------------------------------------------------------------
   // POOL page (v5)
   //   centre: pool from above (cover, water temperature) + filtration circuit
@@ -654,31 +763,10 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
     el("div", "bms-ph", pb, `<h2>POOL</h2>`);
     const p = el("div", "bms-list", pb); // cards scroll like the LIGHTS panel
 
-    // 1. water temperature: the same thermostat gauge as in CLIMATE (drag the knob)
+    // 1. water temperature: the compact thermostat (= AHU card, no boost): − / +, slider, 1° scale
     const H = P.heat;
     UI.heat = el("div", "bms-card tp-c tp-main", p, `<h4>WATER TEMPERATURE</h4>`);
-    if (BMS.climateGauge) {
-      UI.gauge = BMS.climateGauge({
-        min: H.min, max: H.max, step: H.step, heatOnly: true,
-        write: (v) => BMS.write(H.set, v),
-        // no text while heating / at setpoint (the flame / tick icon says it); only the states
-        // the icon cannot show
-        label: (k) => (k === "off" ? "Regulator off" : k === "heat" && !num(H.run) ? "Waits for the filtration pump" : ""),
-      });
-      UI.heat.appendChild(UI.gauge.el);
-    } else {
-      // fallback without CLIMATE: − / + setpoint
-      el("div", "tp-temp", UI.heat, `<div class="n" data-t></div>
-        <div class="set"><div class="tp-pm" data-st="-1">${ICON.minus}</div><div><small>SET</small><b data-sv></b></div><div class="tp-pm" data-st="1">${ICON.plus}</div></div>`);
-      let setT = 0;
-      UI.heat.querySelectorAll("[data-st]").forEach((b) => (b.onclick = () => {
-        const v = Math.max(H.min, Math.min(H.max, (pendSet != null ? pendSet : num(H.set)) + +b.dataset.st * H.step));
-        pendSet = v;
-        UI.heat.querySelector("[data-sv]").textContent = f1(v) + "°";
-        clearTimeout(setT);
-        setT = setTimeout(() => BMS.write(H.set, v), 600);
-      }));
-    }
+    UI.thermo = TE.thermo(UI.heat, { min: H.min, max: H.max, step: H.step, label: "WATER", write: (v) => BMS.write(H.set, v) });
     el("div", "tp-r tp-tg", UI.heat, `<span>Regulator</span><div class="tp-sw" data-hon></div>`);
     UI.heat.querySelector("[data-hon]").onclick = () => BMS.write(H.on, num(H.on) ? 0 : 1);
 
@@ -741,7 +829,6 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
 
   // ----- render ------------------------------------------------------------
   const coverState = { dir: 0 };
-  let pendSet = null; // setpoint typed with −/+ (fallback) and not written yet
   // pump status text: running until … / next start …
   function pumpText(run, mode) {
     const d = new Date(), m = d.getHours() * 60 + d.getMinutes(), sch = P.pump.schedule;
@@ -771,16 +858,11 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
     });
 
     // water temperature (the heat pump needs the filtration pump: no flow = no heating)
-    if (pendSet != null && num(P.heat.set) === pendSet) pendSet = null;
-    const tw = num(P.heat.temp), st = pendSet != null ? pendSet : num(P.heat.set), hon = !!num(P.heat.on), hrun = !!num(P.heat.run);
+    const tw = num(P.heat.temp), hon = !!num(P.heat.on), hrun = !!num(P.heat.run);
     const run = !!num(P.pump.run), mode = num(P.pump.mode);
     q("[data-tw]").textContent = f1(tw) + "°";
     UI.heat.querySelector("[data-hon]").classList.toggle("on", hon);
-    if (UI.gauge) UI.gauge.update({ set: num(P.heat.set), act: tw, reg: hon, demand: hrun ? "heat" : null });
-    else {
-      UI.heat.querySelector("[data-t]").innerHTML = `${f1(tw)}<small>°C</small>`;
-      UI.heat.querySelector("[data-sv]").textContent = f1(st) + "°";
-    }
+    UI.thermo.update({ set: num(P.heat.set), act: tw, reg: hon });
 
     // schematic nodes
     const sp = num(P.pump.speed) || 60, pw = num(P.pump.power), fl = num(P.pump.flow), pr = num(P.pump.pressure), dirty = pr >= P.pump.pMax;
@@ -1149,17 +1231,10 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
     UH.mode.querySelectorAll("[data-hm]").forEach((b) => (b.onclick = () => setMode(+b.dataset.hm)));
     UH.mode.querySelector("[data-auto]").onclick = toggleAuto;
 
-    // 2. hot water: the CLIMATE thermostat gauge (small, as the electric floor heating)
+    // 2. hot water: the compact thermostat (TE.thermo = POOL / AHU card, no boost)
     const D = H.dhw;
     UH.dhw = el("div", "bms-card tp-c tp-main", p, `<h4>HOT WATER</h4>`); // no status tag (the scheme shows it)
-    if (BMS.climateGauge) {
-      UH.gauge = BMS.climateGauge({ min: D.min, max: D.max, step: D.step, heatOnly: true, small: true, write: (v) => BMS.write(D.set, v), label: () => "" });
-      UH.dhw.appendChild(UH.gauge.el);
-    } else {
-      el("div", "tp-temp", UH.dhw, `<div class="n" data-dt></div>
-        <div class="set"><div class="tp-pm" data-dst="-1">${ICON.minus}</div><div><small>SET</small><b data-dsv></b></div><div class="tp-pm" data-dst="1">${ICON.plus}</div></div>`);
-      UH.dhw.querySelectorAll("[data-dst]").forEach((b) => (b.onclick = () => stepDhw(+b.dataset.dst)));
-    }
+    UH.thermo = TE.thermo(UH.dhw, { min: D.min, max: D.max, step: D.step, label: "TANK", write: (v) => BMS.write(D.set, v) });
     el("div", "tp-r tp-tg", UH.dhw, `<span>Electric heater · ${D.heaterKw} kW</span><div class="tp-sw" data-eh2></div>`);
     el("div", "tp-r", UH.dhw, `<span>Legionella cycle</span><b class="dim">${D.legionella}</b>`);
     UH.dhw.querySelector("[data-eh2]").onclick = toggleHeater;
@@ -1194,10 +1269,11 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
     });
     p.querySelector(".x").onclick = (ev) => { ev.stopPropagation(); closeHPop(); };
     hpop = { kind, p, body: p.querySelector("[data-pb]"), html: "" };
-    // hot water: the same small thermostat gauge as on the panel
-    if (kind === "dhw" && BMS.climateGauge) {
+    // hot water: the same compact thermostat as on the panel (wider popover for the − SET + row)
+    if (kind === "dhw") {
       const D = H.dhw;
-      hpop.gauge = BMS.climateGauge({ min: D.min, max: D.max, step: D.step, heatOnly: true, small: true, write: (v) => BMS.write(D.set, v), label: () => "" });
+      p.classList.add("th-dhw");
+      hpop.gauge = TE.thermo(p, { min: D.min, max: D.max, step: D.step, label: "TANK", write: (v) => BMS.write(D.set, v) });
       p.insertBefore(hpop.gauge.el, hpop.body);
     }
     renderHPop();
@@ -1324,12 +1400,7 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
     UH.mode.querySelector("[data-auto]").classList.toggle("on", auto);
     UH.mode.querySelector("[data-au]").textContent = auto ? "· AUTO" : "· MANUAL";
 
-    if (UH.gauge) UH.gauge.update({ set: dset, act: dhw, reg: true });
-    else {
-      UH.dhw.querySelector("[data-dt]").innerHTML = `${f1(dhw)}<small>°C</small>`;
-      if (pendDhw != null && Math.abs(pendDhw - dset) < 0.01) pendDhw = null;
-      UH.dhw.querySelector("[data-dsv]").textContent = dhwSet().toFixed(0) + "°";
-    }
+    UH.thermo.update({ set: dset, act: dhw, reg: true });
     if (pendDhw != null && Math.abs(pendDhw - dset) < 0.01) pendDhw = null;
     UH.dhw.querySelector("[data-eh2]").classList.toggle("on", heater);
 

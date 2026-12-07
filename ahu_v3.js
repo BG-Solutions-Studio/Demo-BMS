@@ -297,13 +297,13 @@
 .ah-ctl::before { background:radial-gradient(90% 70% at 12% 62%, rgba(255,90,60,.20), rgba(255,90,60,0) 70%), radial-gradient(70% 60% at 100% 100%, rgba(255,176,112,.10), rgba(255,176,112,0) 70%); }
 .ah-ctl.heat::before { opacity:1; }
 /* setpoint slider = the gauge arc, straight: 14 px track, gradient by kind, knob = small white dot
-   inside the track with a glow of the kind colour, supply air now = thin ring on the track */
+   inside the track with a glow of the kind colour, supply air now = a tick across the track */
 .ah-rg { position:relative; height:30px; margin-top:20px; cursor:pointer; touch-action:none; }
 .ah-rg .tr { position:absolute; left:0; right:0; top:8px; height:14px; border-radius:7px; background:rgba(255,255,255,.08); }
 .ah-rg .tr i { position:absolute; left:0; top:0; bottom:0; border-radius:7px; background:linear-gradient(90deg, #ffd9a0, #ffb070); transition:width .3s, background .3s; }
 .ah-ctl.heat .ah-rg .tr i { background:linear-gradient(90deg, #ffc46b, #ff3b5c); }
 .ah-ctl.off .ah-rg .tr i { background:linear-gradient(90deg, #4d535e, #6b717c); }
-.ah-rg s { position:absolute; top:11.5px; width:7px; height:7px; margin-left:-3.5px; box-sizing:border-box; border-radius:50%; border:1.5px solid rgba(255,255,255,.75); transition:left .3s; }
+.ah-rg s { position:absolute; top:4px; width:1px; height:22px; margin-left:-.5px; background:#fff; transition:left .3s; } /* actual temperature = a tick across the track */
 .ah-rg u { position:absolute; top:8.5px; width:13px; height:13px; margin-left:-6.5px; border-radius:50%; background:#fff; cursor:grab; transition:left .3s, filter .3s;
   filter:drop-shadow(0 0 5px #ffb070) drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
 .ah-ctl.heat .ah-rg u { filter:drop-shadow(0 0 5px #ff5a4e) drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
