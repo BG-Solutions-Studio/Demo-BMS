@@ -622,7 +622,22 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
 
   // pool light: status group = base + 1 (KNX dimmer convention)
   const lsts = (l) => l.ga.replace(/(\d+)$/, (n) => +n + 1);
-  const toggleLight = (l) => BMS.write(l.ga, num(lsts(l)) ? 0 : 1);
+  // optimistic UI (as on LIGHTS): the switch flips at once, statuses that disagree are ignored for
+  // PENDING_MS after the write (until the actuator confirms)
+  const LT = {}, PENDING_MS = 3000;
+  const lightOn = (l) => {
+    const sts = !!num(lsts(l)), p = LT[l.id];
+    if (p && Date.now() < p.until && p.on !== sts) return p.on;
+    delete LT[l.id];
+    return sts;
+  };
+  const toggleLight = (l) => {
+    const on = !lightOn(l);
+    LT[l.id] = { on, until: Date.now() + PENDING_MS };
+    BMS.write(l.ga, on ? 1 : 0);
+    render();
+    setTimeout(render, PENDING_MS + 50); // fall back to the status if nothing confirmed it
+  };
 
   function buildPool(host) {
     const L = TE.layout.svg;
@@ -806,7 +821,7 @@ ${TE.pages.map((p) => `#plan-${p.plan} .bms-floor`).join(", ")} { font-size:11px
 
     // lights: plan + panel toggles
     P.lights.forEach((l) => {
-      const on = !!num(lsts(l));
+      const on = lightOn(l);
       UI.svg.querySelectorAll(`[data-lt="${l.id}"]`).forEach((e) => e.classList.toggle("on", on));
       [UI.lights, cpop && cpop.p].filter(Boolean).forEach((b) => b.querySelector(`[data-lr="${l.id}"] .tp-sw`).classList.toggle("on", on));
     });
