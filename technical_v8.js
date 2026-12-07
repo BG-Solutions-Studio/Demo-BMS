@@ -64,11 +64,12 @@
   // -------------------------------------------------------------------
   const TE = (BMS.TECHNICAL = {
     after: "security", // tab position in the top menu
-    // side menu: id = button label, name = page title, plan = LM plan
+    // sub-tabs in this order (AHU from ahu_v3.js goes first = the page shown on the first visit):
+    // id = button label, name = page title, plan = LM plan
     pages: [
-      { id: "POOL", name: "POOL", plan: 70 },
       { id: "HEAT", name: "HEATING", plan: 71 },
       { id: "WATER", name: "IRRIGATION", plan: 72 },
+      { id: "POOL", name: "POOL", plan: 70 },
     ],
     layout: {
       svg: { x: 170, y: 150, w: 1230, h: 880 },

@@ -1,6 +1,6 @@
 "use strict";
 // =====================================================================
-// AHU v3 — air handling unit, page VENTILATION of the TECHNICAL tab (plan 73); loaded by index.html
+// AHU v3 — air handling unit, page AHU (ventilation) of the TECHNICAL tab, first sub-tab (plan 73); loaded by index.html
 //   v3: MODE + SETPOINT merged into one compact card (no gauge ring): supply air + flame, SET − / +,
 //       range bar in the CLIMATE heating colours, status line, BOOST. Rest = v2.
 //       v3.1: setpoint slider draggable + scale (1° ticks), warm glow on the card while heating;
@@ -35,7 +35,7 @@
   // CONFIG
   // -------------------------------------------------------------------
   const AH = (BMS.AHU = {
-    page: { id: "AHU", name: "VENTILATION", plan: 73 }, // added to the TECHNICAL sub-tabs
+    page: { id: "AHU", name: "AHU", plan: 73 }, // first TECHNICAL sub-tab (shown on the first visit)
     ga: {
       mode: "14/1/1",      // 0 OFF / 1 ECO / 2 COMFORT (write + status in the demo)
       supFan: "14/2/1",    // supply fan %
@@ -92,9 +92,10 @@
   });
   const G = AH.ga;
 
-  // add the page to the TECHNICAL sub-tabs (the core builds the tabs on DOMContentLoaded)
+  // add the page as the FIRST TECHNICAL sub-tab (the core builds the tabs on DOMContentLoaded; a section
+  // opens on its first page): AHU, HEATING, IRRIGATION, POOL
   const sec = BMS.NAV.sections.find((s) => s.id === "technical");
-  if (sec && !sec.floors.some((f) => f.plan === AH.page.plan)) sec.floors.push({ ...AH.page });
+  if (sec && !sec.floors.some((f) => f.plan === AH.page.plan)) sec.floors.unshift({ ...AH.page }); // first = default page
 
   // -------------------------------------------------------------------
   const el = (tag, cls, parent, html) => {
@@ -728,7 +729,7 @@
     const pb = el("div", "bms-ui tp-panel ah-pn", host);
     Object.assign(pb.style, { left: PL.x + "px", top: PL.y + "px", width: PL.w + "px", height: PL.h + "px" });
     U.pn = pb;
-    el("div", "bms-ph", pb, `<h2>VENTILATION</h2>`);
+    el("div", "bms-ph", pb, `<h2>${AH.page.name}</h2>`);
     const p = el("div", "bms-list", pb);
 
     // 1. mode
