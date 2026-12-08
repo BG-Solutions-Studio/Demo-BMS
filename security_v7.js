@@ -52,9 +52,9 @@
     },
     dim: ["#LAMPS_garden", "#LAMPS_p0", "#gate_lights", "#garage_lamps"], // lamps drawn grey here
     lampFill: "#31ff72", // + every shape with the lamp colour from Illustrator (terrace etc.)
-    // GHOST plan: the drawing as faint lines only (cameras / gates stay in colour); lamps above are
-    // hidden, plus these layers (ids without the p60_ prefix)
-    ghost: { hide: ["pv_panels"], line: "#9aa3b5", lineOpacity: 0.22, fillOpacity: 0.025, wallOpacity: 0.35 },
+    // GHOST plan: now one look for all garden plans in plan_style_v1.js (BMS.PLAN_STYLE.garden);
+    // the old local ghost is off (null). Old values: hide pv_panels, line #9aa3b5, opacity .22 / .025 / .35
+    ghost: null,
     exitDelay: 10, // s, countdown before arming (UI)
     ga: {
       // alarm mode (summary): 0 disarmed, 1 away (all zones), 2 night (the night zones),
