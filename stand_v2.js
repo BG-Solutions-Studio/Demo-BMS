@@ -65,7 +65,7 @@
   const G = BMS.HOME.ga;
   Object.assign(SIM.values, {
     [G.temp]: 21.6, [G.hum]: 44, [G.pv]: 3800, [G.load]: 2600, [G.alarm]: 0, [G.armed]: 0,
-    [G.gate]: 0, [G.garage]: 0, [G.outTemp]: 23, [G.wind]: 12, [G.lux]: 1800,
+    [G.gate]: 0, [G.garage]: 0, [G.outTemp]: 23.5, [G.wind]: 12, [G.lux]: 1800,
   });
   const drift = (ga, d, min, max, dec) => {
     const v = Math.min(max, Math.max(min, +SIM.values[ga] + (Math.random() * 2 - 1) * d));

@@ -29,6 +29,9 @@
       interiorOpacity: 0.45, // = CLIMATE INTERIOR_OPACITY
       // CLIMATE plans: own drawing, only the wall fill is set here (same as LIGHTING)
       wallFillOnly: { 20: ["walls"], 21: ["WALLS"] },
+      // align the drawings: p10 (LIGHTING) and p20 (CLIMATE) are separate files, drawn a few units off
+      // from the first floor (p11 / p21). Shift in SVG units (x, y), measured on the same wall corner.
+      align: { 10: [3.6, -1.5], 20: [0.6, 0.5] },
     },
 
     garden: {
@@ -41,6 +44,8 @@
       line: "#9aa3b5", lineOpacity: 0.2, lineWidth: 0.5, fillOpacity: 0.02, // = lab variant G2
       keep: ["pool", "pool ~ path", "trees *", "shrubs *", "planting_beds *"], // stay in colour (pool water + ripples, trees, small shrubs)
       keepDim: {}, // opacity of kept layers that should be calmer, e.g. { trees: 0.8 }
+      // wooden decks (terrace around the house, deck around the pool): ghost lines with a light wood tint
+      deck: { ids: ["terrace_deck", "pool_area"], skip: ["pool", "pool ~ path"], color: "#c9a06a", line: 0.3, fill: 0.07 },
       lawn: null, // e.g. { id: "lawn", color: "#3f8f55", opacity: 0.1 } = faint green lawn (off: as G2)
       // house from above: roof outline, PV panels and roof units as thin lines (a bit stronger than the ghost)
       roof: null, // e.g. { id: "roof_outline", fill: "#323a49", line: 0.35 } = solid roof; off: roof = ghost outline (as G2)
@@ -72,15 +77,22 @@ ${list(p, L.interior)} { opacity:${H.interiorOpacity}; }`);
 
   Object.entries(H.wallFillOnly || {}).forEach(([p, w]) => css.push(`${list(p, w, ` ${SHAPES}${notOverlay}`)} { fill:${H.wall} !important; }`));
 
+  // shift = SVG units x plan scale (layout width / view width), on the box holding the drawing
+  const view = (BMS.LIGHTING && BMS.LIGHTING.floors[10] && BMS.LIGHTING.floors[10].view) || [0, 0, 1539.24, 786.38];
+  const k = ((BMS.LAYOUT && BMS.LAYOUT.svg && BMS.LAYOUT.svg.w) || 1320) / view[2];
+  Object.entries(H.align || {}).forEach(([p, [x, y]]) => css.push(`#plan-${p} .bms-svg { transform:translate(${(x * k).toFixed(2)}px, ${(y * k).toFixed(2)}px); }`));
+
   // ----- garden drawing -----
   const G = PS.garden;
   Object.entries(G.plans).forEach(([p, L]) => {
-    const keep = [...G.keep, ...(G.lawn ? [G.lawn.id] : []), ...(G.roof ? [G.roof.id] : []), `${G.pv.id} *`, `${G.roofUnits.id} *`].map((k) => id(p, k));
+    const keep = [...G.keep, ...(G.deck ? G.deck.ids.map((d) => `${d} *`) : []), ...(G.lawn ? [G.lawn.id] : []), ...(G.roof ? [G.roof.id] : []), `${G.pv.id} *`, `${G.roofUnits.id} *`].map((k) => id(p, k));
     const all = `${svgOf(p)} ${SHAPES}${notOverlay}:not(:is(${keep.join(", ")}))`;
     const S = svgOf(p);
     css.push(`
 ${all} { stroke:${G.line} !important; stroke-opacity:${G.lineOpacity} !important; stroke-width:${G.lineWidth}px !important; filter:none !important; }
 ${all}:not([fill="none"]) { fill:${G.line} !important; fill-opacity:${G.fillOpacity} !important; }
+${G.deck ? `${G.deck.ids.map((d) => `${S} ${id(p, d)} ${SHAPES}${G.deck.skip.map((x) => `:not(${id(p, x)})`).join("")}${notOverlay}`).join(", ")} { stroke:${G.deck.color} !important; stroke-opacity:${G.deck.line} !important; stroke-width:${G.lineWidth}px !important; filter:none !important; }` : ""}
+${G.deck ? `${G.deck.ids.map((d) => `${S} ${id(p, d)} ${SHAPES}${G.deck.skip.map((x) => `:not(${id(p, x)})`).join("")}${notOverlay}:not([fill="none"])`).join(", ")} { fill:${G.deck.color} !important; fill-opacity:${G.deck.fill} !important; }` : ""}
 ${Object.entries(G.keepDim || {}).map(([k, o]) => `${S} ${id(p, k)} { opacity:${o}; }`).join(" ")}
 ${G.lawn ? `${S} ${id(p, G.lawn.id)} { fill:${G.lawn.color} !important; fill-opacity:${G.lawn.opacity} !important; stroke:none !important; }` : ""}
 ${G.roof ? `${S} ${id(p, G.roof.id)} { fill:${G.roof.fill} !important; fill-opacity:1 !important; stroke:${G.line} !important; stroke-opacity:${G.roof.line} !important; stroke-width:${G.lineWidth}px !important; }` : ""}

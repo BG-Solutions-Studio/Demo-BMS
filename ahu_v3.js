@@ -6,6 +6,9 @@
 //       v3.1: setpoint slider draggable + scale (1° ticks), warm glow on the card while heating;
 //       SUPPLY AIR trend = the IRRIGATION soil-moisture widget (fixed viewBox, dot legend with values,
 //       hover highlights a line); energy = KPIs only (no chart); schedule ECO in white.
+//       v3.2: water coil = heater or COOLER: SET below supply air -> cooling (snowflake, TECHNICAL blue,
+//       coil render tinted blue, COOLER in the scheme / popover / energy); summer demo, outdoor = the
+//       weather station 7/1/1 (23.5 °C, the same on every page).
 //   v2: scheme redrawn after the reference screen (rotary exchanger AHU):
 //     - two straight decks: top = extract (house, right) -> filter -> extract fan -> rotor -> exhaust
 //       damper -> out (left); bottom = outdoor (left) -> intake damper -> filter -> rotor -> heater
@@ -51,15 +54,15 @@
       pExt: "14/3/13",     // extract duct static pressure Pa
       set: "14/3/10",      // supply temperature setpoint °C
       rotor: "14/4/3",     // rotary exchanger %
-      heater: "14/5/1",    // heater valve %
-      pump: "14/5/2",      // heater pump %
+      heater: "14/5/1",    // coil valve % (water coil, change-over: heater in winter, cooler in summer)
+      pump: "14/5/2",      // coil pump %
       filterSup: "14/6/1", // 1 = supply (intake) filter dirty
       filterExt: "14/6/2", // 1 = extract filter dirty
       sched: "14/1/2",     // 1 = weekly scheduler switches the mode (a mode button = manual, scheduler off)
       boost: "14/1/3",     // 1 = BOOST (fans to max for boostMin minutes, then back)
       flow: "14/7/1",      // supply air flow m³/h
       recKw: "14/7/2",     // heat recovered now kW
-      heatKw: "14/7/3",    // heater power now kW
+      heatKw: "14/7/3",    // coil power now kW (heating or cooling)
       fanW: "14/7/4",      // both fans W
     },
     boostMin: 30,
@@ -68,9 +71,14 @@
       week: { name: "MON – FRI", days: [1, 2, 3, 4, 5], prog: [["06:00", 2], ["08:30", 1], ["16:00", 2], ["22:30", 1]] },
       weekend: { name: "SAT – SUN", days: [6, 0], prog: [["08:00", 2], ["23:00", 1]] },
     },
-    ecoDrop: 2.5, // ECO setpoint = COMFORT setpoint − ecoDrop (trend history)
+    ecoDrop: 2.5, // ECO setpoint = COMFORT setpoint − ecoDrop when heating, + ecoDrop when cooling (trend history)
     // energy today (kWh) - demo values
-    energy: { rec: 6.1, heat: 1.4, fans: 1.3 },
+    energy: { rec: 0.4, heat: 2.1, fans: 1.3 }, // heat = coil (heater / cooler) kWh today
+    // one outdoor temperature for the whole demo: the AHU outdoor sensor follows the weather station
+    // group in the stand (on LM the AHU keeps its own sensor tOut)
+    outdoorFrom: "7/1/1",
+    // coil kind: heat when SET > supply air + dead, cool when SET < supply air − dead (as CLIMATE autoKind)
+    dead: 0.2,
     // alarms (1 = active): name, group, at = the element (part / port id) that shows it on the scheme
     // and in its branch popover (no separate alarm card)
     alarms: [
@@ -82,13 +90,13 @@
     modes: ["OFF", "ECO", "COMFORT"],
     setRange: { min: 16, max: 28, step: 0.5 },
     // demo: per mode [supply fan, extract fan, exhaust damper, intake damper, supply Pa, extract Pa, fans W, flow m³/h,
-    //   heater %, heater kW, heat recovered kW]. More air = more heat: P ≈ 0.335 W per m³/h per K, and the rotor
-    //   efficiency drops a little with the flow (ECO ~85 %, COMFORT ~80 %, BOOST ~75 %) -> BOOST needs more heater
-    perMode: { 1: [55, 50, 60, 45, 95, 80, 34, 250, 6, 0.07, 0.4], 2: [100, 100, 90, 65, 260, 210, 86, 450, 10, 0.12, 0.68] },
-    boostRow: [100, 100, 100, 100, 330, 270, 140, 560, 16, 0.2, 0.8],
-    demo: { mode: 2, supFan: 100, extFan: 100, exhDamper: 90, inDamper: 65, tOut: 17.2, hOut: 42, tSup: 22.4, hSup: 30,
-      tExt: 22.1, hExt: 33, tExh: 17.6, hExh: 49, pOut: 1013, pSup: 260, pExt: 210, set: 23.5, rotor: 97, heater: 10, pump: 60, filterSup: 0, filterExt: 0,
-      sched: 1, boost: 0, flow: 450, recKw: 0.68, heatKw: 0.12, fanW: 86 },
+    //   coil %, coil kW, recovered kW]. Summer demo (outdoor 23.5 °C): the coil cools; more air = more cooling,
+    //   outdoor ≈ extract air -> the rotor recovers almost nothing
+    perMode: { 1: [55, 50, 60, 45, 95, 80, 34, 250, 20, 0.15, 0.03], 2: [100, 100, 90, 65, 260, 210, 86, 450, 35, 0.3, 0.05] },
+    boostRow: [100, 100, 100, 100, 330, 270, 140, 560, 55, 0.45, 0.06],
+    demo: { mode: 2, supFan: 100, extFan: 100, exhDamper: 90, inDamper: 65, tOut: 23.5, hOut: 48, tSup: 21.6, hSup: 52,
+      tExt: 23.2, hExt: 45, tExh: 23.4, hExh: 47, pOut: 1013, pSup: 260, pExt: 210, set: 21, rotor: 97, heater: 35, pump: 60, filterSup: 0, filterExt: 0,
+      sched: 1, boost: 0, flow: 450, recKw: 0.05, heatKw: 0.3, fanW: 86 },
   });
   const G = AH.ga;
 
@@ -108,6 +116,7 @@
   const num = (ga) => { const x = BMS.value(ga); return x == null || x === "" || isNaN(+x) ? 0 : +x; };
   const f1 = (x) => (+x).toFixed(1);
   const fp = (x) => (+x % 1 ? f1(x) : (+x).toFixed(0));
+  const coilName = (s) => (s.cool ? "Cooler" : "Heater"); // water coil: heater in winter, cooler in summer
 
   // -------------------------------------------------------------------
   // SCHEME GEOMETRY (box 1230 × 880 = TECHNICAL layout.svg)
@@ -133,7 +142,7 @@
     { id: "extFan", k: "fanA", br: "extract", x: 1001.4, y: TOP, w: 90, label: [956.4, 196, "EXTRACT FAN", (s) => (s.off ? "OFF" : fp(s.extFan) + "%")] },
     { id: "inDamper", k: "damper", br: "supply", x: 82.9, y: BOT, w: 80, pos: (s) => s.inDamper, label: [46, 456, "INTAKE DAMPER", (s) => damperTxt(s.inDamper, s)] },
     { id: "supFilter", k: "filter", br: "supply", x: 268.4, y: BOT, w: 80, dirty: "filterSup", label: [228.5, 456, "FILTER", (s) => (s.filterSup ? "DIRTY" : "CLEAR")] },
-    { id: "heater", k: "heater", br: "supply", x: 840.7, y: BOT, w: 80, label: [800.8, 456, "HEATER", (s) => (s.off || !s.heater ? "OFF" : fp(s.heater) + "%")] },
+    { id: "heater", k: "heater", br: "supply", x: 840.7, y: BOT, w: 80, label: [800.8, 456, (s) => coilName(s).toUpperCase(), (s) => (s.off || !s.heater ? "OFF" : fp(s.heater) + "%")] },
     { id: "pump", k: "pump", br: "supply", x: 827.6, y: 636.9, w: 51, label: [742.5, 630, "PUMP", (s) => (s.off || !s.pump ? "OFF" : fp(s.pump) + "%")] },
     { id: "supFan", k: "fanA", br: "supply", x: 991.6, y: BOT, w: 90, flip: true, label: [956.5, 456, "SUPPLY FAN", (s) => (s.off ? "OFF" : fp(s.supFan) + "%")] },
   ];
@@ -252,7 +261,7 @@
 .ah-sl span { flex:1; white-space:nowrap; }
 .ah-sl b { font-size:12px; font-weight:600; color:${T.text}; font-variant-numeric:tabular-nums; }
 .ah-en .kp { display:flex; gap:56px; margin-top:12px; }
-.ah-en .kp > div { padding-left:14px; border-left:2px solid ${T.line}; }
+.ah-en .kp > div { flex:none; width:210px; padding-left:14px; border-left:2px solid ${T.line}; white-space:nowrap; } /* fixed width: HEAT / COOLING RECOVERED do not move the next KPI */
 .ah-en .kp small { display:block; font-size:10px; font-weight:600; letter-spacing:.16em; color:${T.dim}; }
 .ah-en .kp b { display:block; margin-top:2px; font-size:30px; font-weight:300; color:#fff; font-variant-numeric:tabular-nums; }
 .ah-en .kp i { display:block; font-style:normal; font-size:12px; font-weight:500; color:#c9cfdb; font-variant-numeric:tabular-nums; }
@@ -273,8 +282,8 @@
 .ah-pop b.al { color:${T.alarm}; }
 .ah-pop .tp-r .ah-dot { margin-right:2px; }
 .ah-pn .tp-btns .bms-btn.on { background:${T.pill}; color:${T.pillText}; }
-/* v3: compact thermostat (MODE + SETPOINT card) = the CLIMATE gauge, straight: kinds heat / hold / off
-   (heat only when SET > supply air + 0.2 °C, as climate autoKind; the AHU never cools -> hold) */
+/* v3: compact thermostat (MODE + SETPOINT card) = the CLIMATE gauge, straight: kinds heat / cool / hold / off
+   (heat when SET > supply air + 0.2 °C, cool when SET < supply air − 0.2 °C, as climate autoKind) */
 .ah-th { display:flex; align-items:center; gap:14px; margin-top:22px; }
 .ah-th .fl { flex:none; width:30px; height:30px; color:${T.dim}; transition:color .3s, filter .3s; }
 .ah-th .fl svg { display:block; width:100%; height:100%; }
@@ -308,6 +317,14 @@
   filter:drop-shadow(0 0 5px #ffb070) drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
 .ah-ctl.heat .ah-rg u { filter:drop-shadow(0 0 5px #ff5a4e) drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
 .ah-ctl.off .ah-rg u { background:#9aa0a8; filter:none; }
+/* cooling (SET below supply air): the same card in the TECHNICAL blue (#4fc3ff) - snowflake, cool glow,
+   blue slider; on the scheme the coil = COOLER (own render cooler_water_on.webp) */
+.ah-ctl.cool .ah-th .fl { color:#4fc3ff; filter:drop-shadow(0 0 6px rgba(79,195,255,.8)) drop-shadow(0 0 14px rgba(79,195,255,.45)); }
+.ah-ctl.cool .ah-th .set b { color:#7fd6ff; text-shadow:0 0 8px rgba(79,195,255,.6); }
+.ah-ctl.cool::before { opacity:1; background:radial-gradient(90% 70% at 12% 62%, rgba(79,195,255,.18), rgba(79,195,255,0) 70%), radial-gradient(70% 60% at 100% 100%, rgba(63,120,255,.10), rgba(63,120,255,0) 70%); }
+.ah-ctl.cool .ah-rg .tr i { background:linear-gradient(90deg, #3f7bff, #8fe3ff); }
+.ah-ctl.cool .ah-rg u { filter:drop-shadow(0 0 5px #4fc3ff) drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+.ah-p.glow.cool { filter:drop-shadow(0 0 14px rgba(79,195,255,.4)); }
 .ah-rg.drag u, .ah-rg.drag .tr i { transition:none; }
 .ah-rg.drag u { cursor:grabbing; }
 .ah-sca { position:relative; height:22px; margin:2px 0 12px; }
@@ -353,7 +370,7 @@
         return img(`damper_${String(Math.round(1 + ((100 - pct) / 100) * 9)).padStart(2, "0")}.png`);
       }
       case "filter": return img(`filter_${s[p.dirty] ? "dirty" : "clean"}.png`);
-      case "heater": return img(`heater_water_${s.heater > 0 && !s.off ? "on" : "off"}.png`);
+      case "heater": return s.heater > 0 && !s.off ? img(s.coil === "cool" ? "cooler_water_on.webp" : "heater_water_on.png") : img("heater_water_off.png"); // coil off = the same render for both
       case "fanA": case "fanB": return s.off ? img(`fan_${p.k === "fanA" ? "a" : "b"}_stop.png`) : sprite(p.k, w, true);
       case "rotor": return img(`exchanger_rotor_${s.off || !s.rotor ? "stop" : "run"}.png`);
       case "pump": return s.off || !s.pump ? img("pump_off.png") : sprite("pump", w, false); // static: first frame of the run strip
@@ -406,6 +423,8 @@
     plus: '<svg viewBox="0 0 10 10"><path d="M1 5h8M5 1v8"/></svg>',
     // heating flame = the CLIMATE gauge / tag flame (ICON_FLAME in climate_v27.js)
     flame: '<svg viewBox="0 0 24 24"><path d="M12.5 2c.8 3.6-2.6 5.2-2.6 8.6 0 1.7 1.2 3 2.8 3 1.4 0 2.4-1 2.4-2.4 0-1.3-.6-2.2-.9-3.3 2.4 1.3 4.3 3.9 4.3 7 0 3.6-2.9 6.6-6.5 6.6S5.5 18.5 5.5 14.9C5.5 9.3 11.9 7.3 12.5 2Z" fill="currentColor"/></svg>',
+    // cooling snowflake = the CLIMATE gauge / tag snowflake (ICON_SNOW in climate_v27.js)
+    snow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.8l3 2.2 3-2.2M9 20.2l3-2.2 3 2.2M4.2 10.6l2.8-1.7-.3-3.6M19.8 13.4L17 15.1l.3 3.6M4.2 13.4l2.8 1.7-.3 3.6M19.8 10.6L17 8.9l.3-3.6"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/></svg>', // = CLIMATE ICON_CHECK (holding)
     bolt: '<svg viewBox="0 0 24 24"><path d="M13.5 2 5 13.5h6L10 22l9-12h-6.2L13.5 2Z" fill="currentColor"/></svg>',
     x: '<svg viewBox="0 0 14 14"><path d="M2 2 L12 12 M12 2 L2 12"/></svg>',
@@ -484,7 +503,7 @@
   // series with a glow, floating tip (time + rows). Own copy of the CSS: on LM trends_v2 is
   // not loaded (the built-in Trends page is used there).
   // -------------------------------------------------------------------
-  const ENERGY = { x: -22, y: 712, w: 1137, h: 270, color: { rec: T.accent, heat: "#ff6a4d" } }; // box coordinates (box is lifted)
+  const ENERGY = { x: -22, y: 712, w: 1137, h: 270, color: { rec: T.accent, heat: "#ff6a4d", cool: "#4fc3ff" } }; // box coordinates (box is lifted)
   const TREND = { color: { sup: T.accent, set: "#e9edf5", out: "rgb(56,220,210)" } }; // setpoint = palette white
   const hhmm = (d) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   // nice axis (= TRENDS niceScale)
@@ -497,18 +516,20 @@
   // seeded random (same curve all day, a new one tomorrow): history only, live values stay static
   const rng = (seed) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 - 0.5; };
   // trend history (demo): 24 h back from now, every 10 min. Supply follows the setpoint (schedule:
-  // ECO = set − ecoDrop) with a lag + controller ripple and sensor noise; outdoor = day curve + clouds
+  // ECO = set ∓ ecoDrop: lower when heating, higher when cooling) with a lag + controller ripple and sensor noise; outdoor = day curve + clouds
   // + noise; both end on the live values.
   function trendData() {
     const D = AH.demo, N = 144, now = Date.now(), out = { t: [], sup: [], set: [], out: [] };
     const r = rng(Math.floor(now / 86400000));
-    const oc = (h) => 13 + 5 * Math.sin(((h - 9) / 24) * 2 * Math.PI); // outdoor day curve
+    const oc = (h) => D.tOut - 2 + 5 * Math.sin(((h - 9) / 24) * 2 * Math.PI); // outdoor day curve around the live value
+    // cooling (supply above the setpoint): ECO = set + ecoDrop, supply stays a little above the setpoint
+    const cs = D.tSup - D.set > AH.dead ? 1 : -1;
     let sv = null, cloud = 0, rip = 0;
     for (let i = 0; i <= N; i++) {
       const d = new Date(now - (N - i) * 10 * 60000), h = d.getHours() + d.getMinutes() / 60;
-      const sp = schedAt(d) === 2 ? D.set : D.set - AH.ecoDrop;
-      rip = rip * 0.6 + r() * 0.5;                                   // heater valve ripple
-      sv = sv == null ? sp - 0.8 : sv + (sp - 0.6 - sv) * 0.16 + rip * 0.35 + r() * 0.18;
+      const sp = schedAt(d) === 2 ? D.set : D.set + cs * AH.ecoDrop;
+      rip = rip * 0.6 + r() * 0.5;                                   // coil valve ripple
+      sv = sv == null ? sp + cs * 0.8 : sv + (sp + cs * 0.6 - sv) * 0.16 + rip * 0.35 + r() * 0.18;
       cloud = cloud * 0.85 + r() * 0.6;                              // slow clouds / wind
       out.t.push(d); out.sup.push(sv); out.set.push(sp); out.out.push(oc(h) + cloud + r() * 0.25);
     }
@@ -573,8 +594,8 @@
     const E = AH.energy, C = ENERGY.color;
     en.innerHTML = `<div class="hd"><b>ENERGY</b></div>
       <div class="kp">
-        <div><small>HEAT RECOVERED</small><b data-ek="rec" style="color:${C.rec}"></b><i>${f1(E.rec)} kWh today</i></div>
-        <div><small>HEATER</small><b data-ek="heat" style="color:${C.heat}"></b><i>${f1(E.heat)} kWh today</i></div>
+        <div><small data-ekn="rec">HEAT RECOVERED</small><b data-ek="rec" style="color:${C.rec}"></b><i>${f1(E.rec)} kWh today</i></div>
+        <div><small data-ekn="heat">HEATER</small><b data-ek="heat" style="color:${C.heat}"></b><i>${f1(E.heat)} kWh today</i></div>
         <div><small>FANS</small><b data-ek="fan"></b><i>${f1(E.fans)} kWh today</i></div>
       </div>`;
     U.en = en;
@@ -584,6 +605,10 @@
     const q = (k) => U.en.querySelector(`[data-ek="${k}"]`);
     q("rec").textContent = s.off ? "0.0 kW" : f1(s.recKw) + " kW";
     q("heat").textContent = s.off || !s.heater ? "0.0 kW" : f1(s.heatKw) + " kW";
+    // coil: HEATER (red) / COOLER (blue); recovered heat in winter, recovered cooling in summer
+    U.en.querySelector('[data-ekn="heat"]').textContent = coilName(s).toUpperCase();
+    U.en.querySelector('[data-ekn="rec"]').textContent = s.cool ? "COOLING RECOVERED" : "HEAT RECOVERED";
+    q("heat").style.color = s.cool ? ENERGY.color.cool : ENERGY.color.heat;
     q("fan").textContent = s.off ? "0 W" : fp(s.fanW) + " W";
   }
 
@@ -618,8 +643,8 @@
       ["Intake damper", ...(s.off || !s.inDamper ? ["CLOSED", "dim"] : ["OPEN " + fp(s.inDamper) + " %", ""])],
       ["Intake filter", ...filt(s.filterSup)],
       ["Heat recovery", ...onOff(s, s.rotor)],
-      ["Heater", ...onOff(s, s.heater)],
-      ["Heater pump", ...onOff(s, s.pump)],
+      [coilName(s), ...onOff(s, s.heater)],
+      [coilName(s) + " pump", ...onOff(s, s.pump)],
       ["Supply fan", ...onOff(s, s.supFan)],
     ] },
     extract: { name: "Extract air", sub: "HOUSE → EXCHANGER", run: (s) => !s.off && s.extFan > 0, rows: (s) => [
@@ -701,13 +726,14 @@
       const html = partHtml(u.p, s);
       if (html !== u.key) { u.e.innerHTML = html; u.key = html; }
       u.e.classList.toggle("glow", u.p.k === "heater" && !s.off && s.heater > 0);
+      u.e.classList.toggle("cool", u.p.k === "heater" && s.cool);
       u.e.classList.toggle("al", alarmsAt(u.p.id).length > 0);
     });
     U.labels.forEach(({ l, a, id }) => {
       const al = alarmsAt(id);
       const v = a[3](s);
       l.classList.toggle("al", al.length > 0);
-      l.innerHTML = `<small>${al.length ? "<i></i>" : ""}${a[2]}</small><b class="${/DIRTY/.test(v) ? "warn" : /OFF|CLOSED/.test(v) ? "dim" : ""}">${v}</b>` +
+      l.innerHTML = `<small>${al.length ? "<i></i>" : ""}${typeof a[2] === "function" ? a[2](s) : a[2]}</small><b class="${/DIRTY/.test(v) ? "warn" : /OFF|CLOSED/.test(v) ? "dim" : ""}">${v}</b>` +
         (al.length ? `<em>${al.length > 1 ? al.length + " ALARMS" : al[0].toUpperCase()}</em>` : "");
     });
     U.rl.innerHTML = `<small>EXCHANGER</small><b class="${s.off ? "dim" : ""}">${s.off ? "OFF" : fp(s.rotor) + "%"}</b>`;
@@ -851,12 +877,12 @@
     Object.keys(AH.schedule).forEach((k) => U.sch.querySelector(`[data-dl="${k}"]`).classList.toggle("td", AH.schedule[k].days.includes(today)));
     const nl = U.sch.querySelector("[data-snow]");
     nl.setAttribute("x1", U.sx(m).toFixed(1)); nl.setAttribute("x2", U.sx(m).toFixed(1));
-    // compact thermostat = CLIMATE gauge kinds: heat (SET > supply air + 0.2) = flame, hold = check, off
+    // compact thermostat = CLIMATE gauge kinds: heat = flame, cool = snowflake (blue), hold = check, off
     const R = AH.setRange, set = pendSet != null ? pendSet : s.set;
-    const kind = s.off ? "off" : set - s.tSup > 0.2 ? "heat" : "hold";
-    ["heat", "hold", "off"].forEach((k) => U.mode.classList.toggle(k, kind === k));
+    const kind = s.off ? "off" : s.coil || "hold";
+    ["heat", "cool", "hold", "off"].forEach((k) => U.mode.classList.toggle(k, kind === k));
     const fl = q("[data-fl]");
-    if (fl.dataset.k !== kind) { fl.dataset.k = kind; fl.innerHTML = kind === "hold" ? ICON.check : ICON.flame; }
+    if (fl.dataset.k !== kind) { fl.dataset.k = kind; fl.innerHTML = kind === "cool" ? ICON.snow : kind === "heat" ? ICON.flame : ICON.check; }
     q("[data-ta]").textContent = f1(s.tSup);
     q("[data-sv]").textContent = f1(set) + "°";
     const k = (v) => (v - R.min) / (R.max - R.min);
@@ -876,15 +902,25 @@
     const s = {};
     Object.keys(G).forEach((k) => (s[k] = num(G[k])));
     s.off = s.mode === 0;
-    // heater only on a heat demand (setpoint above supply air, as the gauge kinds): 0 % / 0 kW otherwise
+    // coil: heat demand (SET above supply air) = heater, cool demand (SET below supply air) = cooler,
+    // within the dead band = no load (0 % / 0 kW), as the gauge kinds
     const sp = pendSet != null ? pendSet : s.set;
-    if (s.off || sp - s.tSup <= 0.2) { s.heater = 0; s.heatKw = 0; }
+    s.coil = s.off ? null : sp - s.tSup > AH.dead ? "heat" : s.tSup - sp > AH.dead ? "cool" : null;
+    if (!s.coil) { s.heater = 0; s.heatKw = 0; }
+    // season of the coil for the names when there is no load: outdoor warmer than the setpoint = cooler
+    s.cool = s.coil ? s.coil === "cool" : s.tOut > sp;
     return s;
   }
   function simInit() {
     const S = window.SIM;
     Object.keys(AH.demo).forEach((k) => S.values[G[k]] == null && S.set(G[k], AH.demo[k]));
     AH.alarms.forEach(([, ga]) => S.values[ga] == null && S.set(ga, 0));
+    // one outdoor temperature: the AHU outdoor sensor = the weather station group (stand only)
+    if (AH.outdoorFrom) {
+      const sync = () => { const v = BMS.value(AH.outdoorFrom); if (v != null && v !== "" && !isNaN(+v) && +v !== num(G.tOut)) S.set(G.tOut, +v); };
+      BMS.listen(AH.outdoorFrom, sync);
+      setTimeout(sync, 0); // the stand sets the weather values after this file
+    }
     // fans / dampers / pressures / power / flow / heater / recovery follow the mode; BOOST = boostRow
     const ROW = [G.supFan, G.extFan, G.exhDamper, G.inDamper, G.pSup, G.pExt, G.fanW, G.flow, G.heater, G.heatKw, G.recKw];
     const apply = () => {
