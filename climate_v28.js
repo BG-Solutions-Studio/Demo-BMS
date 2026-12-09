@@ -1,6 +1,8 @@
 "use strict";
 // =====================================================================
-// CLIMATE v27 — room climate on the floor plans (ground floor + first floor)
+// CLIMATE v28 — room climate on the floor plans (ground floor + first floor)
+// v28: room thermostat roomier: icon / actual / SET 15 px lower in the ring; the status ("Heating · 50 %")
+//      moved under the ring with a short horizontal bar of the output % (lab climate_gauge_lab_v2.html).
 // v27: room list flame / snowflake without the blinking (full colour, like on the plan and in the popup);
 //      gauge gradients get unique ids per gauge (a shared id resolved to the gradient in a hidden
 //      plan, so the arc of another gauge - e.g. the POOL one - disappeared).
@@ -393,11 +395,11 @@
 .cl-pop .hd span svg { display:block; width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
 .cl-pop .hd span:hover { color:${T.text}; }
 /* thermostat gauge (no transitions on geometry: the knob follows the finger exactly) */
-.cl-gauge { position:relative; width:270px; height:222px; margin:14px auto 0; touch-action:none; }
+.cl-gauge { position:relative; width:270px; height:222px; margin:14px auto 17px; touch-action:none; }
 .cl-gauge svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; cursor:pointer; }
 .cl-gauge [data-arc] { transition:stroke .3s; }
 .cl-gauge [data-knob] { cursor:grab; transition:fill .3s; }
-.cl-gauge .c { position:absolute; left:0; right:0; top:50px; text-align:center; pointer-events:none; }
+.cl-gauge .c { position:absolute; left:0; right:0; top:65px; text-align:center; pointer-events:none; }
 .cl-gauge .ic { width:30px; height:30px; margin:0 auto 2px; }
 .cl-gauge .ic svg { width:100%; height:100%; display:block; }
 .cl-gauge .ic.heat { color:#ff6a4d; filter:drop-shadow(0 0 10px rgba(255,90,60,.8)); }
@@ -409,7 +411,12 @@
 .cl-gauge .s small { font-size:9px; font-weight:600; letter-spacing:.2em; line-height:1; color:${T.dim}; opacity:.8; }
 .cl-gauge .s b { font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; }
 .cl-gauge .s b.heat { color:#ff7a5c; } .cl-gauge .s b.cool { color:#7fb5ff; } .cl-gauge .s b.hold { color:#ffc48a; } .cl-gauge .s b.off { color:${T.dim}; }
-.cl-gauge .md { margin-top:3px; font-size:13px; font-weight:500; color:#aeb4c0; }
+/* v28: status under the ring + output bar */
+.cl-gauge .ob { position:absolute; left:0; right:0; top:211px; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none; }
+.cl-gauge .md { font-size:13px; font-weight:500; color:#aeb4c0; }
+.cl-gauge .tr { width:110px; height:4px; border-radius:2px; background:rgba(255,255,255,.08); overflow:hidden; }
+.cl-gauge .tr i { display:block; height:100%; width:0; border-radius:2px; transition:width .4s, background .3s; }
+.cl-gauge .tr i.heat { background:#ff5a3c; box-shadow:0 0 6px #ff5a3c; } .cl-gauge .tr i.cool { background:#5096ff; box-shadow:0 0 6px #5096ff; }
 /* segmented control: one sliding thumb under the buttons (--n buttons, --i selected) */
 .cl-seg { position:relative; display:flex; margin:6px 0 4px; padding:4px; border-radius:14px; background:rgba(255,255,255,.05); border:1px solid ${T.glassLine}; }
 .cl-seg .th { position:absolute; top:4px; bottom:4px; left:4px; width:calc((100% - 8px) / var(--n, 3)); border-radius:10px; background:${T.pill}; box-shadow:0 2px 10px rgba(0,0,0,.3); transform:translateX(calc(100% * var(--i, 0))); transition:transform .38s cubic-bezier(.3,.8,.25,1); pointer-events:none; }
@@ -438,13 +445,13 @@
 .cl-tag .x .bad { color:#ff8a8a; font-weight:700; }
 .cl-gauge.off .a { color:${T.dim}; }
 /* small gauge (floor heating) */
-.cl-gauge.sm { width:200px; height:164px; margin-top:6px; }
+.cl-gauge.sm { width:200px; height:164px; margin-top:6px; margin-bottom:0; }
 .cl-gauge.sm .c { top:34px; }
 .cl-gauge.sm .ic { width:22px; height:22px; }
 .cl-gauge.sm .a { font-size:30px; }
 .cl-gauge.sm .a em { font-size:16px; }
 .cl-gauge.sm .s { margin-top:4px; } .cl-gauge.sm .s b { font-size:18px; } .cl-gauge.sm .s small { font-size:8px; }
-.cl-gauge.sm .md { display:none; }
+.cl-gauge.sm .ob { display:none; }
 /* Apple-style toggle */
 .cl-tg { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; }
 .cl-tg span { font-size:14px; font-weight:500; }
@@ -552,7 +559,8 @@
         <circle data-act r="3.5" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.5"/>
         <circle data-knob r="6.5"/>
         </svg>
-      <div class="c"><div class="ic"></div><div class="a"></div><div class="s"><small>SET</small><b></b></div><div class="md"></div></div>
+      <div class="c"><div class="ic"></div><div class="a"></div><div class="s"><small>SET</small><b></b></div></div>
+      <div class="ob"><div class="md"></div><div class="tr"><i></i></div></div>
       `;
     const svg = w.querySelector("svg"),
       arc = w.querySelector("[data-arc]"),
@@ -602,6 +610,11 @@
       sb.textContent = f1(set) + "°";
       sb.className = kind;
       w.querySelector(".md").textContent = o.label ? o.label(kind, st) : "";
+      // v28: output bar (valve / AC %) under the status; only while heating / cooling
+      const bar = w.querySelector(".tr i"), on = (kind === "heat" || kind === "cool") && st.demand;
+      bar.className = kind;
+      bar.style.width = (on ? Math.max(0, Math.min(100, +st.out || 0)) : 0) + "%";
+      w.querySelector(".tr").style.visibility = kind === "heat" || kind === "cool" ? "" : "hidden";
       w.classList.toggle("off", kind === "off");
     }
 
